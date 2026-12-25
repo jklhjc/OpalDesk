@@ -78,7 +78,7 @@ object OpalNotificationActionPolicy {
  * (filtering out self-package, ongoing foreground services, group summaries, and empty placeholders).
  */
 object OpalNotificationFilter {
-    private const val SELF_PKG = "io.github.lengsukq.opaldesk"
+    private const val SELF_PKG = "io.github.lengsukq.opaldesk.coexist"
     private val IGNORED_PACKAGES = setOf(
         SELF_PKG,
         "android",

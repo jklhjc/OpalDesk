@@ -25,7 +25,7 @@
     <string name="usb_adb_launch_failed">Could not open the receiver. Update the receiving app, unlock the device, then reconnect.</string>
     <string name="usb_adb_error">Connection stopped or failed. Reconnect the cable or turn this option off and on.</string>
     <!-- Core App, Shortcuts, Quick Tiles & IME (14 canonical keys preserved) -->
-    <string name="app_name">OpalDesk</string>
+    <string name="app_name">OpalDesk 共存</string>
     <string name="shortcut_workstation_short">Enter DeX</string>
     <string name="shortcut_workstation_long">Enter OpalDesk Desktop Workstation</string>
     <string name="shortcut_landscape_short">Landscape DeX</string>

@@ -19,12 +19,12 @@ public final class BridgeProtocol {
     public static final int TRACKPAD_TOUCH_SWIPE = InputContract.TRACKPAD_TOUCH_SWIPE;
 
     // ---- Binder, LocalSocket & Helper IPC identifiers ----
-    public static final String BINDER_DESC = "io.github.lengsukq.opaldesk.daemon.IBridgeControl";
-    public static final String CTL_SOCKET_NAME = "io.github.lengsukq.opaldesk.daemon.ctl";
-    public static final String ACTION_NEED_BINDER = "io.github.lengsukq.opaldesk.daemon.NEED_BINDER";
+    public static final String BINDER_DESC = "io.github.lengsukq.opaldesk.coexist.daemon.IBridgeControl";
+    public static final String CTL_SOCKET_NAME = "io.github.lengsukq.opaldesk.coexist.daemon.ctl";
+    public static final String ACTION_NEED_BINDER = "io.github.lengsukq.opaldesk.coexist.daemon.NEED_BINDER";
 
-    public static final String HELPER_PROVIDER_AUTHORITY = "io.github.lengsukq.opaldesk.provider";
-    public static final String HELPER_ACTION_BINDER_PUSH = "io.github.lengsukq.opaldesk.BINDER_PUSH";
+    public static final String HELPER_PROVIDER_AUTHORITY = "io.github.lengsukq.opaldesk.coexist.provider";
+    public static final String HELPER_ACTION_BINDER_PUSH = "io.github.lengsukq.opaldesk.coexist.BINDER_PUSH";
     public static final String HELPER_SERVICE_CLASS = "io.github.lengsukq.opaldesk.BridgeService";
     public static final String HELPER_RECEIVER_CLASS = "io.github.lengsukq.opaldesk.AdbPairingReceiver";
     public static final String OPALDESK_BRIDGE_IME_SERVICE_SUFFIX = InputContract.OPALDESK_BRIDGE_IME_SERVICE_SUFFIX;
