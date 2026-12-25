@@ -1,5 +1,6 @@
 package io.github.lengsukq.opaldesk.daemon.platform;
 
+import io.github.lengsukq.opaldesk.daemon.contract.BridgeBuildConfig;
 import io.github.lengsukq.opaldesk.daemon.util.AppIdentity;
 import io.github.lengsukq.opaldesk.daemon.config.DaemonConfig;
 import io.github.lengsukq.opaldesk.daemon.compositor.CompositorEngine;
@@ -80,7 +81,7 @@ public class UserProfileMultiWindowTest {
         assertFalse(UserProfileAppPolicy.shouldIncludeSecondaryProfileApp(
                 AppIdentity.PROFILE_CLONE, "com.android.documentsui", true));
         assertFalse(UserProfileAppPolicy.shouldIncludeSecondaryProfileApp(
-                AppIdentity.PROFILE_CLONE, "io.github.lengsukq.opaldesk", false));
+                AppIdentity.PROFILE_CLONE, BridgeBuildConfig.HELPER_PACKAGE, false));
 
         // Work profiles keep system apps like Work Calendar / Work Chrome, but still drop Settings stub
         assertTrue(UserProfileAppPolicy.shouldIncludeSecondaryProfileApp(
