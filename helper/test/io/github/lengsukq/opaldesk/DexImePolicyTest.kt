@@ -15,10 +15,10 @@ class DexImePolicyTest {
     fun `parses daemon system IME runtime JSON cleanly`() {
         val json = """
             {
-              "currentImeId":"io.github.lengsukq.opaldesk/.ime.OpalDeskImeService",
+              "currentImeId":"io.github.lengsukq.opaldesk.coexist/.ime.OpalDeskImeService",
               "originalImeId":"com.sohu.inputmethod.sogou/.SogouIME",
               "lockedImeId":"",
-              "bridgeImeId":"io.github.lengsukq.opaldesk/.ime.OpalDeskImeService",
+              "bridgeImeId":"io.github.lengsukq.opaldesk.coexist/.ime.OpalDeskImeService",
               "bridgeImeActive":true,
               "yieldedToDisplay0":false,
               "autoBridgeImeOnCast":true,
@@ -72,7 +72,7 @@ class DexImePolicyTest {
             DexImeOption(
                 id = BridgeProtocol.OPALDESK_BRIDGE_IME_ID,
                 label = "OpalDesk 投屏直输通道",
-                packageName = "io.github.lengsukq.opaldesk",
+                packageName = "io.github.lengsukq.opaldesk.coexist",
             ),
         )
 

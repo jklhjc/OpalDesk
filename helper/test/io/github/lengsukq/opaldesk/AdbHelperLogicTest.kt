@@ -181,11 +181,11 @@ class AdbHelperLogicTest {
         assertFalse("Must not require SYSTEM_ALERT_WINDOW", inner.contains("SYSTEM_ALERT_WINDOW"))
 
         // Required AOSP permission & privilege grants.
-        assertTrue(inner.contains("appops set io.github.lengsukq.opaldesk ACCESS_RESTRICTED_SETTINGS allow"))
-        assertTrue(inner.contains("appops set io.github.lengsukq.opaldesk RUN_ANY_IN_BACKGROUND allow"))
-        assertTrue(inner.contains("pm grant io.github.lengsukq.opaldesk android.permission.POST_NOTIFICATIONS"))
-        assertTrue(inner.contains("pm grant io.github.lengsukq.opaldesk android.permission.ACCESS_LOCAL_NETWORK"))
-        assertTrue(inner.contains("dumpsys deviceidle whitelist +io.github.lengsukq.opaldesk"))
+        assertTrue(inner.contains("appops set io.github.lengsukq.opaldesk.coexist ACCESS_RESTRICTED_SETTINGS allow"))
+        assertTrue(inner.contains("appops set io.github.lengsukq.opaldesk.coexist RUN_ANY_IN_BACKGROUND allow"))
+        assertTrue(inner.contains("pm grant io.github.lengsukq.opaldesk.coexist android.permission.POST_NOTIFICATIONS"))
+        assertTrue(inner.contains("pm grant io.github.lengsukq.opaldesk.coexist android.permission.ACCESS_LOCAL_NETWORK"))
+        assertTrue(inner.contains("dumpsys deviceidle whitelist +io.github.lengsukq.opaldesk.coexist"))
         assertTrue(inner.contains("grep '^package:'"))
 
         // Must never use Toybox-incompatible `unzip -tq` (broken on Android 11-14 / early 15).
@@ -213,12 +213,12 @@ class AdbHelperLogicTest {
         // Vendor-neutral AOSP permissions only.
         assertFalse(script.contains("10021"))
         assertFalse(script.contains("SYSTEM_ALERT_WINDOW"))
-        assertTrue(script.contains("appops set io.github.lengsukq.opaldesk ACCESS_RESTRICTED_SETTINGS allow"))
-        assertTrue(script.contains("appops set io.github.lengsukq.opaldesk POST_NOTIFICATION allow"))
-        assertTrue(script.contains("appops set io.github.lengsukq.opaldesk RUN_ANY_IN_BACKGROUND allow"))
-        assertTrue(script.contains("pm grant io.github.lengsukq.opaldesk android.permission.POST_NOTIFICATIONS"))
-        assertTrue(script.contains("pm grant io.github.lengsukq.opaldesk android.permission.ACCESS_LOCAL_NETWORK"))
-        assertTrue(script.contains("dumpsys deviceidle whitelist +io.github.lengsukq.opaldesk"))
+        assertTrue(script.contains("appops set io.github.lengsukq.opaldesk.coexist ACCESS_RESTRICTED_SETTINGS allow"))
+        assertTrue(script.contains("appops set io.github.lengsukq.opaldesk.coexist POST_NOTIFICATION allow"))
+        assertTrue(script.contains("appops set io.github.lengsukq.opaldesk.coexist RUN_ANY_IN_BACKGROUND allow"))
+        assertTrue(script.contains("pm grant io.github.lengsukq.opaldesk.coexist android.permission.POST_NOTIFICATIONS"))
+        assertTrue(script.contains("pm grant io.github.lengsukq.opaldesk.coexist android.permission.ACCESS_LOCAL_NETWORK"))
+        assertTrue(script.contains("dumpsys deviceidle whitelist +io.github.lengsukq.opaldesk.coexist"))
 
         // Symlink protection, PK magic check (no unzip -tq), SHA-256 verification, atomic swap, SELinux shell context.
         assertTrue(script.contains("[ -L \"\$TMP_JAR\" ]"))
@@ -289,14 +289,14 @@ class AdbHelperLogicTest {
         assertTrue(wireless.contains("set -C; : > '/data/local/tmp/opd_"))
         assertTrue(wireless.contains("ERR_TMP_SYMLINK"))
         assertTrue(wireless.contains("ERR_STAGE_JAR"))
-        assertTrue(wireless.contains("pm path --user 10 io.github.lengsukq.opaldesk"))
+        assertTrue(wireless.contains("pm path --user 10 io.github.lengsukq.opaldesk.coexist"))
         assertFalse(wireless.contains("unzip -tq"))
         assertFalse(wireless.contains("10021"))
         assertTrue(wireless.contains("'$validSha'"))
 
         val postPush = DaemonBootstrapScripts.buildWirelessPostPushScript("/data/local/tmp/opd_1234.jar", pushedOk = true, userId = 0, expectedSha256 = validSha)
         assertTrue(postPush.contains("'/data/local/tmp/opd_1234.jar'"))
-        assertTrue(postPush.contains("pm path --user 0 io.github.lengsukq.opaldesk"))
+        assertTrue(postPush.contains("pm path --user 0 io.github.lengsukq.opaldesk.coexist"))
         assertTrue(postPush.contains("UID_NOW="))
         assertTrue(postPush.contains("ERR_STAGE_CHOWN"))
         assertTrue(postPush.contains("ERR_BOOTSTRAP_UID"))
@@ -370,20 +370,20 @@ class AdbHelperLogicTest {
         assertTrue(withOffline.contains("日志摘要:\nlibadb.so: device offline"))
 
         val withHmaHidden = AdbBootstrap.formatBinderTimeoutMessage(
-            "OPALDESK_PUSH_BINDER_FAIL: helperUid=-1 pkg=io.github.lengsukq.opaldesk diag=u0:pmNotFound|pmPathRc:1|u999:pmNotFound",
+            "OPALDESK_PUSH_BINDER_FAIL: helperUid=-1 pkg=io.github.lengsukq.opaldesk.coexist diag=u0:pmNotFound|pmPathRc:1|u999:pmNotFound",
         )
         assertTrue(withHmaHidden.contains("Hide My Applist"))
         assertTrue(withHmaHidden.contains("com.android.shell"))
         assertFalse(withHmaHidden.contains("检测到无线调试连接已断开"))
 
         val withHmaProviderBlocked = AdbBootstrap.formatBinderTimeoutMessage(
-            "OPALDESK_PROVIDER_EXT_WARN: holder=null authority=io.github.lengsukq.opaldesk.provider user=0 OPALDESK_PUSH_BINDER_FAIL: setBinderRejected resNull=true user=0 uid=10210",
+            "OPALDESK_PROVIDER_EXT_WARN: holder=null authority=io.github.lengsukq.opaldesk.coexist.provider user=0 OPALDESK_PUSH_BINDER_FAIL: setBinderRejected resNull=true user=0 uid=10210",
         )
         assertTrue(withHmaProviderBlocked.contains("Hide My Applist"))
         assertTrue(withHmaProviderBlocked.contains("com.android.shell"))
 
         val withCertMismatch = AdbBootstrap.formatBinderTimeoutMessage(
-            "OPALDESK_SECURITY_REJECT untrusted io.github.lengsukq.opaldesk reason=CERT_MISMATCH",
+            "OPALDESK_SECURITY_REJECT untrusted io.github.lengsukq.opaldesk.coexist reason=CERT_MISMATCH",
         )
         assertTrue(withCertMismatch.contains("安装包签名校验不匹配"))
     }
