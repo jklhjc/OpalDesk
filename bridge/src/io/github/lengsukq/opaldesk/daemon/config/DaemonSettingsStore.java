@@ -63,8 +63,15 @@ final class DaemonSettingsStore {
                 self.windowSupersampleMode = DisplayGeometryUtil.clampWindowSupersampleMode(reqSupersampleMode);
             }
             if (reqWindowPreset >= WindowSnapGeometry.PRESET_PORTRAIT
-                    && reqWindowPreset <= WindowSnapGeometry.PRESET_DESKTOP) {
+                    && reqWindowPreset <= WindowSnapGeometry.PRESET_FULLSCREEN) {
+                boolean switchingToFullscreen = reqWindowPreset == WindowSnapGeometry.PRESET_FULLSCREEN
+                        && self.defaultWindowPreset != WindowSnapGeometry.PRESET_FULLSCREEN;
                 self.defaultWindowPreset = reqWindowPreset;
+                if (switchingToFullscreen) {
+                    // An explicit "open fullscreen" preference must win over stale remembered frames,
+                    // otherwise every app previously seen windowed would keep reopening windowed.
+                    WindowProfileSettings.replaceAllWindowBounds(self, java.util.Collections.emptyMap());
+                }
             }
             if (reqFollowOrientation == 0 || reqFollowOrientation == 1) {
                 self.followAppOrientation = reqFollowOrientation == 1;

@@ -133,8 +133,11 @@ final class WindowSurfaceLifecycle {
             if (remembered != null) {
                 userAdjustedGeometry = remembered.userAdjusted;
                 initialPres = remembered.presentation;
-                if (!WindowContract.PRES_FLOATING.equals(initialPres)
-                        && !WindowContract.PRES_FULLSCREEN.equals(initialPres)) {
+                if (WindowContract.PRES_FULLSCREEN.equals(initialPres)) {
+                    // Fullscreen is a durable window shape: honor it instead of collapsing to floating.
+                    initialFrame = DisplayGeometryUtil.computeSnapFrame(
+                            WindowContract.PRES_FULLSCREEN, canvasW, canvasH, canvasDpi);
+                } else if (!WindowContract.PRES_FLOATING.equals(initialPres)) {
                     initialFrame = WindowSnapGeometry.computeSnapFrame(
                             initialPres, canvasW, canvasH, canvasDpi, dockInsetDp, topBarInsetDp,
                             self.config.getDockReservedLeftDp(), self.config.getDockReservedRightDp());
@@ -142,6 +145,11 @@ final class WindowSurfaceLifecycle {
                     initialPres = WindowContract.PRES_FLOATING;
                     initialFrame = remembered.toCanvasRect(canvasW, canvasH, canvasDpi, topBarInsetDp);
                 }
+            } else if (self.config.getDefaultWindowPreset() == WindowSnapGeometry.PRESET_FULLSCREEN) {
+                // User preference: open apps without remembered bounds fullscreen.
+                initialPres = WindowContract.PRES_FULLSCREEN;
+                initialFrame = DisplayGeometryUtil.computeSnapFrame(
+                        WindowContract.PRES_FULLSCREEN, canvasW, canvasH, canvasDpi);
             } else {
                 initialFrame = self.layoutManager.initialWindowFrameLocked(
                         self.sessionsById.size(), self.config.getDefaultWindowPreset());

@@ -472,9 +472,8 @@ final class CompositorLayoutManager {
                 ? ws.frame
                 : (ws.restoreFrame != null && !ws.restoreFrame.isEmpty() ? ws.restoreFrame : ws.frame);
         if (ws.preAutoOrientationFrame != null) rectToSave = ws.preAutoOrientationFrame;
-        String presToSave = WindowContract.PRES_FULLSCREEN.equals(ws.presentation)
-                ? (ws.preFullscreenPresentation == null ? WindowContract.PRES_FLOATING : ws.preFullscreenPresentation)
-                : ws.presentation;
+        // Keep fullscreen as the remembered shape so the next launch reopens fullscreen.
+        String presToSave = ws.presentation;
         config.rememberWindowBounds(
                 ws.geometryMemoryKey(), rectToSave, config.getCanvasWidth(), config.getCanvasHeight(), presToSave, ws.userAdjustedGeometry);
     }

@@ -106,7 +106,8 @@ final class WindowActions {
                     if (ws.displayId > 0) self.vdPool.detachSurfaceOnly(windowId);
                     Object minSurf = self.attachedSurfaces.remove(windowId);
                     if (minSurf != null) self.runtimeBridge.releaseSurfaceHandle(minSurf);
-                    self.layoutManager.restoreFullscreenBeforeMinimizeLocked(ws);
+                    // Keep a fullscreen window fullscreen when minimizing: re-attaching later must not
+                    // resize the VirtualDisplay or drop the app back to a windowed frame.
                     ws.state = WindowContract.STATE_MINIMIZED;
                     ws.minimizedAtMs = now;
                     ws.focused = false;

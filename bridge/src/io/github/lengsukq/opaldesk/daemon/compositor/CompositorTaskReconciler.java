@@ -15,7 +15,9 @@ import java.util.Set;
  * Pure JVM task reconciliation and VirtualDisplay live-migration coordinator for {@link CompositorEngine}.
  */
 final class CompositorTaskReconciler {
-    static final long MINIMIZED_VD_IDLE_RELEASE_MS = 45_000L;
+    /** 0 = disable idle release: a minimized window keeps its VirtualDisplay + task until the pool
+     *  needs the slot (LRU eviction) or memory pressure forces a reclaim. */
+    static final long MINIMIZED_VD_IDLE_RELEASE_MS = 0L;
     private enum TaskMatch { TOP, OWNED, REPLAY }
 
     interface ActionDispatcher {
@@ -378,6 +380,7 @@ final class CompositorTaskReconciler {
                         && ws.helperReattachDeadlineMs <= now && ws.isMinimized() && !ws.stageParked
                         && ws.displayId > 0
                         && ws.minimizedAtMs > 0L
+                        && MINIMIZED_VD_IDLE_RELEASE_MS > 0L
                         && (now - ws.minimizedAtMs) >= MINIMIZED_VD_IDLE_RELEASE_MS) {
                     idleMinimizedToRelease.add(ws);
                 }

@@ -17,9 +17,11 @@ public final class WindowSnapGeometry {
     public static final int PRESET_PORTRAIT = 0;
     public static final int PRESET_TABLET = 1;
     public static final int PRESET_DESKTOP = 2;
+    /** New windows open fullscreen (no header, no dock inset). */
+    public static final int PRESET_FULLSCREEN = 3;
 
     public static int normalizeInitialWindowPreset(int preset) {
-        return preset >= PRESET_PORTRAIT && preset <= PRESET_DESKTOP ? preset : PRESET_PORTRAIT;
+        return preset >= PRESET_PORTRAIT && preset <= PRESET_FULLSCREEN ? preset : PRESET_PORTRAIT;
     }
 
     public static int[] alignExternalForcedSize(int width, int height) {
