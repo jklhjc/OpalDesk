@@ -367,8 +367,11 @@ internal fun CompositorWindowFrameNode(
                     },
                     reload = { BridgeClient.sendWindowActionAsync(currentWin.windowId, BridgeProtocol.WinAction.RELOAD_APP) },
                 )
-                val plan = if (minimal) null else remember(customHeader, frameWidthDp, barScale, onOpenAppDpi != null, appIcon != null) {
-                    WindowHeaderPolicy.resolve(customHeader, frameWidthDp.value, onOpenAppDpi != null, appIcon != null, barScale)
+                // A maximized window covers the whole canvas, so pull the caption buttons away
+                // from the display corner radius.
+                val edgeSafePaddingDp = if (window.isMaximized || isFullscreen) WindowHeaderPolicy.EDGE_SAFE_PADDING_DP else 0f
+                val plan = if (minimal) null else remember(customHeader, frameWidthDp, barScale, onOpenAppDpi != null, appIcon != null, edgeSafePaddingDp) {
+                    WindowHeaderPolicy.resolve(customHeader, frameWidthDp.value, onOpenAppDpi != null, appIcon != null, barScale, edgeSafePaddingDp)
                 }
                 val titleMenuAllowed = !occludedByFullscreen && !multitaskPreview && !window.stageParked
                 val openSettings by rememberUpdatedState<(Offset?) -> Boolean>({ anchor ->
@@ -648,7 +651,7 @@ internal fun CompositorWindowFrameNode(
                         onFill = { if (minimalScope?.isCurrent(window.windowId) == true) toggleFill() },
                         dragModifier = titleDrag)
                 } else if (plan != null) {
-                    ClassicWindowCaption(with(density) { headerHeightPx.toDp() }, barScale, headerBg, titleDrag) {
+                    ClassicWindowCaption(with(density) { headerHeightPx.toDp() }, barScale, headerBg, titleDrag, edgeSafePaddingDp) {
                         StandardWindowHeaderControls(ctx, window, plan, appIcon, controls) { anchor ->
                             val actions = buildWindowHeaderActions(ctx, controls, plan, window.windowId in pinnedIds, filled, stageWorkArea != null)
                             onOpenHeaderMenu(WindowHeaderMenuRequest(window.windowId, anchor, actions))

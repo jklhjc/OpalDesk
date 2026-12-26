@@ -27,8 +27,10 @@ class CompositorGeometryAndSceneTest {
             assertTrue(max.left >= (left * 2).toInt() && max.right <= 1920 - (right * 2).toInt())
         }
         val noDock = CompositorGeometry.computeSnapPreviewRect(BridgeProtocol.Presentation.MAXIMIZED, 1920, 1200, 2f, 0f, 0f)
-        assertEquals(12, noDock.left)
-        assertEquals(1908, noDock.right)
+        assertEquals(0, noDock.left)
+        assertEquals(1920, noDock.right)
+        assertEquals(0, noDock.top)
+        assertEquals(1200, noDock.bottom)
     }
 
     @Test
@@ -454,11 +456,19 @@ class CompositorGeometryAndSceneTest {
         )
         assertNull(CompositorGeometry.detectSnapPresentation(960, 600, w, h, d, topBarDp = topBarDp))
 
-        // 4. computeSnapPreviewRect & computeTilingFrames start below Top Bar
+        // 4. computeSnapPreviewRect covers the whole canvas when maximizing; the top-bar inset
+        // only survives for the tiling layouts below it.
         val maxPreview = CompositorGeometry.computeSnapPreviewRect(
-            BridgeProtocol.Presentation.MAXIMIZED, w, h, d, topBarDp = topBarDp,
+            BridgeProtocol.Presentation.MAXIMIZED, w, h, d, dockInsetDp = 0f, topBarDp = topBarDp,
         )
-        assertTrue("Maximized preview top (${maxPreview.top}) must be >= topBarPx ($topBarPx)", maxPreview.top >= topBarPx)
+        assertEquals("Maximized preview must start at the canvas top", 0, maxPreview.top)
+        assertEquals(0, maxPreview.left)
+        assertEquals(w, maxPreview.right)
+        assertEquals(h, maxPreview.bottom)
+        val maxWithParkedDock = CompositorGeometry.computeSnapPreviewRect(
+            BridgeProtocol.Presentation.MAXIMIZED, w, h, d, dockInsetDp = 70f, topBarDp = topBarDp,
+        )
+        assertEquals(h - CompositorGeometry.dpToPx(70f, d), maxWithParkedDock.bottom)
 
         val split2 = CompositorGeometry.computeTilingFrames(
             WindowTilingLayout.SPLIT_2_COLS, 2, w, h, d, topBarDp = topBarDp,

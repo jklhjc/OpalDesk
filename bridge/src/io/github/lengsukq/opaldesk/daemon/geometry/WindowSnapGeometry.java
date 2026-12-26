@@ -307,6 +307,20 @@ public final class WindowSnapGeometry {
             int h = DisplayGeometryUtil.alignEven(Math.max(360, canvasH), 360, DisplayGeometryUtil.MAX_WINDOW_EDGE_PX);
             return new IntRect(0, 0, w, h);
         }
+        if (WindowContract.PRES_MAXIMIZED.equals(presentation)) {
+            // Maximizing claims the whole canvas instead of the work area: no top inset, no
+            // side padding, so an auto-hidden dock leaves no desktop-coloured ring around the
+            // window. A dock that is genuinely parked still keeps its own strip, otherwise the
+            // maximized window would paint underneath it.
+            int leftStrip = Math.max(0, DisplayGeometryUtil.dpToPx(Math.max(0, leftDockInsetDp), canvasDpi));
+            int rightStrip = Math.max(0, DisplayGeometryUtil.dpToPx(Math.max(0, rightDockInsetDp), canvasDpi));
+            int bottomStrip = Math.max(0, DisplayGeometryUtil.dpToPx(Math.max(0, dockInsetDp), canvasDpi));
+            int width = DisplayGeometryUtil.alignEven(Math.max(360, canvasW - leftStrip - rightStrip),
+                    DisplayGeometryUtil.MIN_WINDOW_EDGE_PX, DisplayGeometryUtil.MAX_WINDOW_EDGE_PX);
+            int height = DisplayGeometryUtil.alignEven(Math.max(360, canvasH - bottomStrip),
+                    DisplayGeometryUtil.MIN_WINDOW_EDGE_PX, DisplayGeometryUtil.MAX_WINDOW_EDGE_PX);
+            return new IntRect(leftStrip, 0, leftStrip + width, height);
+        }
         IntRect work = computeWorkArea(canvasW, canvasH, canvasDpi, dockInsetDp, topBarInsetDp,
                 leftDockInsetDp, rightDockInsetDp);
         int gap = DisplayGeometryUtil.dpToPx(DisplayGeometryUtil.SNAP_GAP_DP, canvasDpi);

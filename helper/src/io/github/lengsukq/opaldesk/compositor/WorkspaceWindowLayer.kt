@@ -489,10 +489,8 @@ internal fun BoxScope.WorkspaceWindowLayer(
             },
             onReturnToDesktop = {
                 ui.dismissAllPopovers()
-                BridgeClient.sendWindowActionAsync(
-                    fullscreenWin.windowId,
-                    BridgeProtocol.WinAction.TOGGLE_FULLSCREEN,
-                )
+                // Minimizing keeps the presentation untouched, so reopening from the dock comes
+                // back fullscreen. Toggling out of fullscreen here dropped it to a window instead.
                 BridgeClient.sendWindowActionAsync(
                     fullscreenWin.windowId,
                     BridgeProtocol.WinAction.MINIMIZE,

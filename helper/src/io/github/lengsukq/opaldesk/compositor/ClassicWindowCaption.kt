@@ -24,16 +24,18 @@ internal data class CaptionControls(
 @Composable
 internal fun ClassicWindowCaption(
     height: Dp, scale: WindowBarScale, background: Color, drag: Modifier,
+    extraHorizontalPaddingDp: Float = 0f,
     content: @Composable () -> Unit,
 ) {
     val divider = OpalPalette.DividerColor
+    val sidePadding = WindowHeaderPolicy.HORIZONTAL_PADDING_DP + extraHorizontalPaddingDp.coerceAtLeast(0f)
     Box(
         Modifier.fillMaxWidth().height(height).desktopTitleBarFilm(background).drawWithContent {
             drawContent()
             val stroke = .75.dp.toPx()
             val y = size.height - stroke / 2
             drawLine(divider, Offset(0f, y), Offset(size.width, y), stroke)
-        }.then(drag).padding(horizontal = scale.drawingDp(WindowHeaderPolicy.HORIZONTAL_PADDING_DP)),
+        }.then(drag).padding(horizontal = scale.drawingDp(sidePadding)),
         contentAlignment = Alignment.CenterStart,
     ) {
         WithWindowBarScale(scale, height, content)

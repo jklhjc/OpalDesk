@@ -17,6 +17,18 @@ public class WindowSnapDockInsetsTest {
         DisplayGeometryUtil.IntRect max = WindowSnapGeometry.computeSnapFrame(
                 BridgeProtocol.PRES_MAXIMIZED, 1920, 1200, 320, 0, 0, 0, 80);
         assertEquals(1760, max.right);
+        DisplayGeometryUtil.IntRect edgeToEdge = WindowSnapGeometry.computeSnapFrame(
+                BridgeProtocol.PRES_MAXIMIZED, 1920, 1200, 320, 0, 0, 0, 0);
+        assertEquals(0, edgeToEdge.left);
+        assertEquals(0, edgeToEdge.top);
+        assertEquals(1920, edgeToEdge.right);
+        assertEquals(1200, edgeToEdge.bottom);
+        DisplayGeometryUtil.IntRect parkedDock = WindowSnapGeometry.computeSnapFrame(
+                BridgeProtocol.PRES_MAXIMIZED, 1920, 1200, 320, 70, 0, 0, 0);
+        assertEquals(0, parkedDock.top);
+        assertEquals(1200 - 140, parkedDock.bottom);
+        assertEquals(0, parkedDock.left);
+        assertEquals(1920, parkedDock.right);
         DisplayGeometryUtil.IntRect full = WindowSnapGeometry.computeSnapFrame(
                 BridgeProtocol.PRES_FULLSCREEN, 1920, 1200, 320, 0, 0, 80, 0);
         assertEquals(0, full.left);

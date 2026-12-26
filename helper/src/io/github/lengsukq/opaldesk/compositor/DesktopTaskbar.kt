@@ -294,56 +294,68 @@ fun DexMacTaskbar(
         contentAlignment = outerAlignment,
     ) {
         if (dockCustom.autoHide && !dockShown) {
+            // Only the handle reveals the dock. The rest of the edge stays inert, so tapping
+            // anywhere near the bottom of the canvas no longer summons it.
             Box(
-                modifier = Modifier
-                    .then(
-                        if (isVertical) Modifier.fillMaxHeight().width(16.dp)
-                        else Modifier.fillMaxWidth().height(16.dp),
-                    )
-                    .pointerInput(Unit) {
-                        detectTapGestures { autoHideRevealed = true }
-                    }
-                    .pointerInput(dockPos) {
-                        if (isVertical) {
-                            detectHorizontalDragGestures { _, dragAmount ->
-                                if ((dockPos == DockPosition.LEFT && dragAmount > 4f) ||
-                                    (dockPos == DockPosition.RIGHT && dragAmount < -4f)
-                                ) {
-                                    autoHideRevealed = true
-                                }
-                            }
-                        } else {
-                            detectVerticalDragGestures { _, dragAmount ->
-                                if ((dockPos == DockPosition.BOTTOM && dragAmount < -4f) ||
-                                    (dockPos == DockPosition.TOP && dragAmount > 4f)
-                                ) {
-                                    autoHideRevealed = true
-                                }
-                            }
-                        }
-                    }
-                    .pointerInput(Unit) {
-                        awaitPointerEventScope {
-                            while (true) {
-                                val ev = awaitPointerEvent()
-                                if ((ev.type == PointerEventType.Enter || ev.type == PointerEventType.Move) &&
-                                    ev.changes.any { it.type == PointerType.Mouse }
-                                ) {
-                                    autoHideRevealed = true
-                                }
-                            }
-                        }
-                    },
+                modifier = Modifier.then(
+                    if (isVertical) Modifier.fillMaxHeight().width(24.dp)
+                    else Modifier.fillMaxWidth().height(24.dp),
+                ),
                 contentAlignment = outerAlignment,
             ) {
                 Box(
                     modifier = Modifier
-                        .padding(4.dp)
-                        .then(if (isVertical) Modifier.width(4.dp).height(64.dp) else Modifier.width(64.dp).height(4.dp))
-                        .clip(CircleShape)
-                        .background(OpalPalette.TextPrimary.copy(alpha = 0.28f))
-                        .border(0.6.dp, Color.White.copy(alpha = 0.32f), CircleShape),
-                )
+                        .then(
+                            if (isVertical) Modifier.width(24.dp).height(96.dp)
+                            else Modifier.width(96.dp).height(24.dp),
+                        )
+                        .pointerInput(Unit) {
+                            detectTapGestures { autoHideRevealed = true }
+                        }
+                        .pointerInput(dockPos) {
+                            if (isVertical) {
+                                detectHorizontalDragGestures { _, dragAmount ->
+                                    if ((dockPos == DockPosition.LEFT && dragAmount > 4f) ||
+                                        (dockPos == DockPosition.RIGHT && dragAmount < -4f)
+                                    ) {
+                                        autoHideRevealed = true
+                                    }
+                                }
+                            } else {
+                                detectVerticalDragGestures { _, dragAmount ->
+                                    if ((dockPos == DockPosition.BOTTOM && dragAmount < -4f) ||
+                                        (dockPos == DockPosition.TOP && dragAmount > 4f)
+                                    ) {
+                                        autoHideRevealed = true
+                                    }
+                                }
+                            }
+                        }
+                        .pointerInput(Unit) {
+                            awaitPointerEventScope {
+                                while (true) {
+                                    val ev = awaitPointerEvent()
+                                    if ((ev.type == PointerEventType.Enter || ev.type == PointerEventType.Move) &&
+                                        ev.changes.any { it.type == PointerType.Mouse }
+                                    ) {
+                                        autoHideRevealed = true
+                                    }
+                                }
+                            }
+                        },
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Box(
+                        modifier = Modifier
+                            .then(
+                                if (isVertical) Modifier.width(4.dp).height(64.dp)
+                                else Modifier.width(64.dp).height(4.dp),
+                            )
+                            .clip(CircleShape)
+                            .background(OpalPalette.TextPrimary.copy(alpha = 0.28f))
+                            .border(0.6.dp, Color.White.copy(alpha = 0.32f), CircleShape),
+                    )
+                }
             }
         }
 

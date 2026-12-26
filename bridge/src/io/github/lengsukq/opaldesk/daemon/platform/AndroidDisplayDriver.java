@@ -82,6 +82,9 @@ public final class AndroidDisplayDriver
     public AndroidDisplayDriver(AndroidServices services, TaskApiAdapter taskApi, File compatBackupFile) {
         this.services = services;
         this.taskApi = taskApi;
+        RecentsPolicy.attach(services.context);
+        System.out.println("OPALDESK_RECENTS_POLICY hide_from_recents="
+                + RecentsPolicy.shouldHideFromRecents() + " key=" + RecentsPolicy.KEY);
         this.statusBarInset = new VirtualDisplayStatusBarInset(services.context, null);
         this.taskLocalStatusInset = new TaskLocalStatusInset(taskApi, this::canUseTaskLocalInset);
         this.orientationCompat = new AppOrientationCompatHelper(compatBackupFile);
@@ -438,6 +441,9 @@ public final class AndroidDisplayDriver
         }
 
         launchIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_NO_ANIMATION);
+        if (RecentsPolicy.shouldHideFromRecents()) {
+            launchIntent.addFlags(Intent.FLAG_ACTIVITY_EXCLUDE_FROM_RECENTS);
+        }
         if (!startActivityWithAmFallback(launchIntent, launchOpts, displayId, cleanedBeforeLaunch, safeUserId)) {
             System.err.println("OPALDESK_LAUNCH_START_FAIL pkg=" + pkg + " user=" + safeUserId
                     + " displayId=" + displayId);

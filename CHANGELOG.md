@@ -8,6 +8,14 @@ All notable changes to **OpalDesk** will be documented in this file.
 
 ## [Unreleased]
 
+## [1.0.46] - 2026-12-26
+
+- **Compositor:** a maximized window now covers the whole canvas instead of the work area, so an auto-hidden dock no longer leaves a ring of desktop around the app; a parked dock keeps its own strip.
+- **Window chrome:** caption buttons gain edge-safe padding while maximized, keeping the traffic lights and the overflow menu clear of the display corner radius.
+- **Fullscreen:** returning to the desktop from the fullscreen pill now only minimizes, so reopening the app from the dock restores fullscreen instead of a window.
+- **Dock:** the auto-hidden dock is revealed by its handle only; the rest of the bottom edge no longer summons it.
+- **Recents:** apps launched from the workspace carry `FLAG_ACTIVITY_EXCLUDE_FROM_RECENTS` and stay out of the host Recents list (global toggle `opaldesk_exclude_recents`).
+
 ## [1.0.45] - 2026-12-24
 
 - **Desktop:** choose portrait, landscape or system orientation; optionally retain each workspace profile's Dock placement and status bar visibility, and independently scale classic and minimalist window chrome including the DeX Settings window.

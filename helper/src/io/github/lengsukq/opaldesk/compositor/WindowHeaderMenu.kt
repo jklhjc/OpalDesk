@@ -112,6 +112,12 @@ internal data class WindowHeaderLayoutPlan(
 
 internal object WindowHeaderPolicy {
     const val HORIZONTAL_PADDING_DP = 10f
+    /**
+     * Extra side padding for a window that touches the panel edges. A maximized window now
+     * covers the whole canvas, so its caption buttons would otherwise sit inside the display
+     * corner radius; this nudges them back towards the middle.
+     */
+    const val EDGE_SAFE_PADDING_DP = 16f
     private const val DRAG_RESERVE_DP = 18f
     private const val ITEM_SPACING_DP = 4f
     private const val MORE_WIDTH_DP = 26f
@@ -127,12 +133,14 @@ internal object WindowHeaderPolicy {
         dpiAvailable: Boolean,
         iconAvailable: Boolean,
         scale: WindowBarScale = WindowBarScale.Default,
+        extraHorizontalPaddingDp: Float = 0f,
     ): WindowHeaderLayoutPlan {
         val clean = BarComponentRegistry.sanitize(BarKind.WINDOW, layout)
         val visible = clean.visibleItems()
         // Reserve the menu first, then admit fixed-size buttons. Keep space for dragging.
         val contentWidth = widthDp / scale.factor
-        var remaining = (contentWidth - HORIZONTAL_PADDING_DP * 2 - scale.hitUnits(DRAG_RESERVE_DP) -
+        val sidePadding = HORIZONTAL_PADDING_DP + extraHorizontalPaddingDp.coerceAtLeast(0f)
+        var remaining = (contentWidth - sidePadding * 2 - scale.hitUnits(DRAG_RESERVE_DP) -
             scale.hitUnits(MORE_WIDTH_DP) - ITEM_SPACING_DP).coerceAtLeast(0f)
         val admitted = mutableSetOf(BarComponentId.MORE)
         val commands = WindowHeaderCommand.entries.associateBy { it.id }

@@ -37,8 +37,12 @@ final class DisplayAppLaunch {
                 || userId > 0 && users.isQuietModeEnabled(profile)) return false;
         // A launch mode which forces reuse can silently move another task despite MULTIPLE_TASK.
         if (!DisplayResize.canCreateSeparateTask(matched)) return false;
-        intent.setPackage(null).setComponent(launcher)
-                .setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_MULTIPLE_TASK | Intent.FLAG_ACTIVITY_NO_ANIMATION);
+        int launchFlags = Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_MULTIPLE_TASK
+                | Intent.FLAG_ACTIVITY_NO_ANIMATION;
+        if (RecentsPolicy.shouldHideFromRecents()) {
+            launchFlags |= Intent.FLAG_ACTIVITY_EXCLUDE_FROM_RECENTS;
+        }
+        intent.setPackage(null).setComponent(launcher).setFlags(launchFlags);
         Bundle opts = TaskApiAdapter.makeFullscreenLaunchOptions(displayId).toBundle();
         if (!taskApi.replayConflictFree(pkg, userId, ownedTasks) || !current.getAsBoolean()) return false;
         if (!services.startActivityAsShellForUser(intent, opts, userId)) return false;

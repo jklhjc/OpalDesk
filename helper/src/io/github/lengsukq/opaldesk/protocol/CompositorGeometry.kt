@@ -157,6 +157,13 @@ object CompositorGeometry {
             BridgeProtocol.Presentation.SNAP_TR -> WindowRect(midX + halfGap, wt, wr, midY - halfGap)
             BridgeProtocol.Presentation.SNAP_BL -> WindowRect(wl, midY + halfGap, midX - halfGap, wb)
             BridgeProtocol.Presentation.SNAP_BR -> WindowRect(midX + halfGap, midY + halfGap, wr, wb)
+            // Maximizing covers the whole canvas; only a parked dock keeps its own strip.
+            // dpToPx floors at 1px, so an empty (auto-hidden) reservation must stay exactly 0.
+            BridgeProtocol.Presentation.MAXIMIZED -> WindowRect(
+                if (leftDockDp <= 0f) 0 else dpToPx(leftDockDp, density), 0,
+                if (rightDockDp <= 0f) canvasW else canvasW - dpToPx(rightDockDp, density),
+                if (dockInsetDp <= 0f) canvasH else canvasH - dpToPx(dockInsetDp, density),
+            )
             else -> WindowRect(wl, wt, wr, wb)
         }
     }
