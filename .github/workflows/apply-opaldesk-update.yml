@@ -1,0 +1,31 @@
+name: apply-opaldesk-update
+on:
+  push:
+    paths:
+      - 'opaldesk-update.mbox.b64'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Decode and verify patch
+        run: |
+          set -euo pipefail
+          base64 -d opaldesk-update.mbox.b64 | gunzip > /tmp/update.mbox
+          echo "c6f89879f2a790a91c61fd08158b79e2fa8be95038b39d4632506b7c22665de0  /tmp/update.mbox" | sha256sum -c -
+      - name: Apply commits
+        run: |
+          set -euo pipefail
+          git -c user.name="jklhjc" -c user.email="232098977+jklhjc@users.noreply.github.com" am --3way /tmp/update.mbox
+          git log --oneline -3
+      - name: Drop helper and push
+        run: |
+          set -euo pipefail
+          git rm -q opaldesk-update.mbox.b64 .github/workflows/apply-opaldesk-update.yml
+          git -c user.name="jklhjc" -c user.email="232098977+jklhjc@users.noreply.github.com" commit -q -m "chore(ci): remove temporary update helper"
+          git push origin HEAD:main
