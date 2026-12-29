@@ -52,6 +52,12 @@ final class DaemonSettingsStore {
     }
 
     static void updateDisplayPrefs(DaemonConfig self, int reqTargetFps, int reqDpiScalePct, int reqSupersampleMode, int reqWindowPreset, int reqFollowOrientation, int reqMouseTouchCompatibility) {
+        updateDisplayPrefs(self, reqTargetFps, reqDpiScalePct, reqSupersampleMode, reqWindowPreset,
+                reqFollowOrientation, reqMouseTouchCompatibility, -1);
+    }
+
+    static void updateDisplayPrefs(DaemonConfig self, int reqTargetFps, int reqDpiScalePct, int reqSupersampleMode, int reqWindowPreset,
+            int reqFollowOrientation, int reqMouseTouchCompatibility, int reqRotateFullscreenApp) {
         synchronized (self.lock) {
             if (FrameRatePolicy.isValidTarget(reqTargetFps)) {
                 self.targetFps = reqTargetFps;
@@ -78,6 +84,9 @@ final class DaemonSettingsStore {
             }
             if (reqMouseTouchCompatibility == 0 || reqMouseTouchCompatibility == 1) {
                 self.mouseTouchCompatibility = reqMouseTouchCompatibility == 1;
+            }
+            if (reqRotateFullscreenApp == 0 || reqRotateFullscreenApp == 1) {
+                self.rotateFullscreenApp = reqRotateFullscreenApp == 1;
             }
         }
         self.saveMainConf();
@@ -222,6 +231,9 @@ final class DaemonSettingsStore {
                 if (parts.length >= 22) {
                     self.keepCastUnlocked = "1".equals(parts[21].trim());
                 }
+                if (parts.length >= 23) {
+                    self.rotateFullscreenApp = "1".equals(parts[22].trim());
+                }
             }
         } catch (IOException | NumberFormatException e) {
             System.err.println("OPALDESK_CONF_LOAD_WARN: " + e.getMessage());
@@ -244,7 +256,8 @@ final class DaemonSettingsStore {
                         + self.resourceMode + "," + self.castAudioBitrate + "," + (self.pseudoBlackoutPreferred ? 1 : 0)
                         + "," + self.defaultWindowPreset + "," + (self.followAppOrientation ? 1 : 0)
                         + "," + (self.mouseTouchCompatibility ? 1 : 0)
-                        + "," + (self.keepCastUnlocked ? 1 : 0) + "\n";
+                        + "," + (self.keepCastUnlocked ? 1 : 0)
+                        + "," + (self.rotateFullscreenApp ? 1 : 0) + "\n";
             }
             try {
                 AtomicFiles.writeAtomicUtf8(self.confFile, content, AtomicFiles.MODE_OWNER_RW);

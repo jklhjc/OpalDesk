@@ -77,9 +77,68 @@ class DesktopActivity : ComponentActivity() {
     internal var landscapeShortcut by mutableStateOf(false)
         private set
 
+    /**
+     * The phone's real orientation, reported even while the system rotation lock is on, so the app
+     * layer can turn the correct way when it spins itself inside the portrait canvas.
+     */
+    private val hostOrientationListener by lazy {
+        object : android.view.OrientationEventListener(this) {
+            override fun onOrientationChanged(orientation: Int) {
+                if (orientation == ORIENTATION_UNKNOWN) return
+                settleHostRotation(orientation)
+            }
+        }
+    }
+
+    // Hysteresis keeps the layer steady around the boundary, and a candidate must hold for a short
+    // while before it is committed, so a wobbling hand no longer flips the picture back and forth.
+    private var committedHostRotation = android.view.Surface.ROTATION_0
+    private var candidateHostRotation = android.view.Surface.ROTATION_0
+    private var candidateHostSinceMs = 0L
+
+    private fun settleHostRotation(orientation: Int) {
+        val candidate = resolveHostRotationCandidate(orientation, committedHostRotation)
+        if (candidate != candidateHostRotation) {
+            candidateHostRotation = candidate
+            candidateHostSinceMs = android.os.SystemClock.uptimeMillis()
+            return
+        }
+        if (candidate == committedHostRotation) return
+        if (android.os.SystemClock.uptimeMillis() - candidateHostSinceMs < HOST_ROTATION_SETTLE_MS) return
+        committedHostRotation = candidate
+        DisplayAndInputPrefs.setLastPhysicalRotation(candidate)
+    }
+
+    /** Entering landscape needs a deeper tilt than leaving it, and the middle band never switches. */
+    private fun resolveHostRotationCandidate(orientation: Int, committed: Int): Int {
+        val leftLandscape = orientation in 240..300
+        val rightLandscape = orientation in 60..120
+        if (committed == android.view.Surface.ROTATION_0) {
+            return when {
+                leftLandscape -> android.view.Surface.ROTATION_90
+                rightLandscape -> android.view.Surface.ROTATION_270
+                else -> android.view.Surface.ROTATION_0
+            }
+        }
+        if (orientation <= 25 || orientation >= 335) return android.view.Surface.ROTATION_0
+        if (committed == android.view.Surface.ROTATION_90 && rightLandscape) return android.view.Surface.ROTATION_270
+        if (committed == android.view.Surface.ROTATION_270 && leftLandscape) return android.view.Surface.ROTATION_90
+        return committed
+    }
+
     internal fun clearLandscapeShortcut() {
         landscapeShortcut = false
         intent?.removeExtra(EXTRA_FORCE_LANDSCAPE)
+    }
+
+    /**
+     * With the portrait lock on the desktop display never rotates at all: a fullscreen landscape
+     * app is turned by its own layer inside the compositor instead of turning the display.
+     */
+    private fun applyPortraitLock() {
+        if (!ownsDesktopSession || !DesktopSessionCoordinator.canEnterLocal()) return
+        val desired = android.content.pm.ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
+        if (requestedOrientation != desired) requestedOrientation = desired
     }
 
     private fun updateHostOrientation(orientation: Int) {
@@ -90,6 +149,7 @@ class DesktopActivity : ComponentActivity() {
 
     companion object {
         const val EXTRA_FORCE_LANDSCAPE = "force_landscape"
+        private const val HOST_ROTATION_SETTLE_MS = 500L
         const val EXTRA_WORKSPACE_MODE = "workspace_mode"
     }
 
@@ -194,7 +254,14 @@ class DesktopActivity : ComponentActivity() {
         AppPrefs.hydrateFlows(this)
         landscapeShortcut = intent?.getBooleanExtra(EXTRA_FORCE_LANDSCAPE, false) == true
         val initialDirection = if (landscapeShortcut) LocalDesktopOrientation.LANDSCAPE else DisplayAndInputPrefs.localDesktopOrientation.value
-        updateHostOrientation(initialDirection.requested())
+        // The lock outranks the direction picker: the desktop canvas never rotates.
+        updateHostOrientation(
+            if (DisplayAndInputPrefs.appPortraitLock.value) {
+                android.content.pm.ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
+            } else {
+                initialDirection.requested()
+            },
+        )
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         WindowCompat.setDecorFitsSystemWindows(window, false)
 
@@ -253,7 +320,14 @@ class DesktopActivity : ComponentActivity() {
                 val mode = if (landscapeShortcut) LocalDesktopOrientation.LANDSCAPE else preference
                 val systemAutoRotation = systemAllowsPlaybackRotation(mode == LocalDesktopOrientation.SYSTEM && playbackDirection != 0)
                 val hostOrientation = mode.requested(playbackDirection, systemAutoRotation)
-                LaunchedEffect(hostOrientation) { updateHostOrientation(hostOrientation) }
+                val portraitLock by DisplayAndInputPrefs.appPortraitLock.collectAsState()
+                val fullscreenDirection = scene.focusedWindow
+                    ?.takeIf { it.isLive && !it.isMinimized && it.isFullscreen }
+                    ?.appOrientationDirection ?: 0
+                LaunchedEffect(hostOrientation, portraitLock, fullscreenDirection) {
+                    if (portraitLock) applyPortraitLock()
+                    else updateHostOrientation(hostOrientation)
+                }
                 val pointerConfig by MousePointerPrefs.config.collectAsState()
                 val externalSession by ExternalTrackpadBridge.sessionFlow.collectAsState()
                 val virtualPointerVisible = pointer.showVirtualCursorState.value
@@ -309,7 +383,11 @@ class DesktopActivity : ComponentActivity() {
                         if (activeLocally &&
                             focused != null && !focused.isMinimized &&
                             (req.windowId <= 0 || req.windowId == focused.windowId) &&
-                            !OpalImeFocusTracker.localComposeTextFieldFocused
+                            !OpalImeFocusTracker.localComposeTextFieldFocused &&
+                            // A self-turning fullscreen app keeps the keyboard inside its own
+                            // landscape display, so it turns with the picture instead of standing
+                            // upright on the phone.
+                            !focused.rotatedFullscreen
                         ) {
                             imeController.showKeyboard(req.inputType)
                         }
@@ -416,7 +494,11 @@ class DesktopActivity : ComponentActivity() {
     }
 
     override fun onResume() {
+        if (hostOrientationListener.canDetectOrientation()) hostOrientationListener.enable()
         super.onResume()
+        // Keep the daemon's "rotate the app layer only" flag in sync with the local switch, so a
+        // daemon restart never leaves the desktop turning again.
+        BridgeClient.updateRotateFullscreenAppAsync(DisplayAndInputPrefs.appPortraitLock.value)
         resumeDesktop()
     }
 
@@ -479,6 +561,7 @@ class DesktopActivity : ComponentActivity() {
     }
 
     override fun onDestroy() {
+        hostOrientationListener.disable()
         DesktopSessionCoordinator.finishDesktopStart(DesktopStartTarget.LOCAL, launchStart)
         if (!ownsDesktopSession) {
             super.onDestroy()

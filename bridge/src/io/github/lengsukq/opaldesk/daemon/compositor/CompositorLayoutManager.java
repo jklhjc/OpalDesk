@@ -99,12 +99,35 @@ final class CompositorLayoutManager {
     /** Direction can constrain the producer, never the bounds of an expanded desktop window. */
     private int[] expandedSpecLocked(WindowSession ws, IntRect outer, int direction) {
         boolean fullscreen = WindowContract.PRES_FULLSCREEN.equals(ws.presentation);
+        ws.rotatedFullscreen = false;
         int[] nativeSpec = computeWindowSpecLocked(outer, fullscreen, ws.pkg);
         if (ws.preStageFrame != null || config.hasAppRenderResolution(ws.pkg)
                 || (direction != AppOrientationPolicy.PORTRAIT && direction != AppOrientationPolicy.LANDSCAPE)
                 || (nativeSpec[1] > nativeSpec[0]) == (direction == AppOrientationPolicy.PORTRAIT)) {
             return nativeSpec;
         }
+        // "Rotate app only": keep the desktop canvas portrait and give the fullscreen
+        // landscape app a transposed VD (height x width). The helper turns just that
+        // app layer by 90 degrees, so no display-level rotation is needed.
+        if (config.isRotateFullscreenApp() && fullscreen
+                && direction == AppOrientationPolicy.LANDSCAPE
+                && config.getCanvasHeight() > config.getCanvasWidth()) {
+            // The app's own display must be a real landscape screen at the phone's native
+            // resolution; falling back to the canvas transposed would quietly lower it whenever
+            // the work area is smaller than the panel.
+            int hostW = config.getPrimaryDisplayWidth();
+            int hostH = config.getPrimaryDisplayHeight();
+            int rw = Math.max(hostW, hostH);
+            int rh = Math.min(hostW, hostH);
+            if (rw < 360 || rh < 360) {
+                rw = config.getCanvasHeight();
+                rh = config.getCanvasWidth();
+            }
+            int[] probe = computeWindowSpecLocked(new IntRect(0, 0, rw, rh), true, ws.pkg);
+            ws.rotatedFullscreen = true;
+            return probe;
+        }
+        ws.rotatedFullscreen = false;
         // Only Display 0 rotates with the player. On a landscape Cast / external desktop
         // keep the user-selected work area: a portrait callback from the underlying
         // Activity must not trigger another VD configuration change during playback.
@@ -124,6 +147,7 @@ final class CompositorLayoutManager {
                 ws.preStageFrame == null && config.isFollowAppOrientation() && !ws.manualOrientationOverride) {
             return expandedSpecLocked(ws, ws.frame, AppOrientationPolicy.direction(ws.orientationRequest));
         }
+        ws.rotatedFullscreen = false;
         return computeWindowSpecLocked(ws.frame, fullscreen || ws.multitaskFrame, ws.pkg);
     }
 

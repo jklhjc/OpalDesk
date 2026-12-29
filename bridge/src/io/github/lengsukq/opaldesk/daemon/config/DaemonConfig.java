@@ -262,6 +262,11 @@ public final class DaemonConfig {
     int windowSupersampleMode = DisplayGeometryUtil.WINDOW_SUPERSAMPLE_COMPAT;
     int defaultWindowPreset = WindowSnapGeometry.PRESET_PORTRAIT;
     boolean followAppOrientation = true;
+    /** Turn only the app layer when a fullscreen app wants landscape, keeping the desktop portrait. */
+    boolean rotateFullscreenApp = false;
+    /** Real primary display size; a rotated fullscreen app gets its landscape variant, not the canvas. */
+    int primaryDisplayWidth = 0;
+    int primaryDisplayHeight = 0;
     boolean mouseTouchCompatibility = false;
     int globalCustomDpi = 0; // 0 = auto (use profile + scalePct), 120..560 = fixed global DPI
     int mouseTargetMode = InputContract.MOUSE_TARGET_EXTERNAL;
@@ -520,6 +525,33 @@ public final class DaemonConfig {
         synchronized (lock) { return followAppOrientation; }
     }
 
+    public void setPrimaryDisplayMetrics(int width, int height) {
+        synchronized (lock) {
+            primaryDisplayWidth = Math.max(0, width);
+            primaryDisplayHeight = Math.max(0, height);
+        }
+    }
+
+    public int getPrimaryDisplayWidth() {
+        synchronized (lock) { return primaryDisplayWidth; }
+    }
+
+    public int getPrimaryDisplayHeight() {
+        synchronized (lock) { return primaryDisplayHeight; }
+    }
+
+    public boolean isRotateFullscreenApp() {
+        synchronized (lock) { return rotateFullscreenApp; }
+    }
+
+    public void setRotateFullscreenApp(boolean enabled) {
+        synchronized (lock) {
+            if (rotateFullscreenApp == enabled) return;
+            rotateFullscreenApp = enabled;
+        }
+        saveMainConf();
+    }
+
     public boolean isMouseTouchCompatibility() {
         synchronized (lock) { return mouseTouchCompatibility; }
     }
@@ -653,8 +685,14 @@ public final class DaemonConfig {
     }
 
     public void updateDisplayPrefs(int reqTargetFps, int reqDpiScalePct, int reqSupersampleMode, int reqWindowPreset, int reqFollowOrientation, int reqMouseTouchCompatibility) {
+        updateDisplayPrefs(reqTargetFps, reqDpiScalePct, reqSupersampleMode, reqWindowPreset,
+                reqFollowOrientation, reqMouseTouchCompatibility, -1);
+    }
+
+    public void updateDisplayPrefs(int reqTargetFps, int reqDpiScalePct, int reqSupersampleMode, int reqWindowPreset,
+            int reqFollowOrientation, int reqMouseTouchCompatibility, int reqRotateFullscreenApp) {
         DaemonSettingsStore.updateDisplayPrefs(this, reqTargetFps, reqDpiScalePct, reqSupersampleMode, reqWindowPreset,
-                reqFollowOrientation, reqMouseTouchCompatibility);
+                reqFollowOrientation, reqMouseTouchCompatibility, reqRotateFullscreenApp);
     }
 
     public boolean isRootEnhanced() {

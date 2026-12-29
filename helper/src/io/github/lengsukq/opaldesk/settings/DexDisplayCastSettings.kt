@@ -19,6 +19,7 @@ import io.github.lengsukq.opaldesk.compositor.labelRes
 import io.github.lengsukq.opaldesk.compositor.localDesktopOrientationControl
 import io.github.lengsukq.opaldesk.prefs.LocalDesktopOrientation
 import io.github.lengsukq.opaldesk.prefs.AppPrefs
+import io.github.lengsukq.opaldesk.prefs.DisplayAndInputPrefs
 import io.github.lengsukq.opaldesk.prefs.ProfileConfigStore
 import io.github.lengsukq.opaldesk.protocol.BridgeProtocol
 import io.github.lengsukq.opaldesk.ui.CastAudioQualitySetting
@@ -65,6 +66,21 @@ internal fun DexDisplayCastSettingsSection(bridge: BridgeClient, isZh: Boolean, 
             selectedIndex = modes.indexOf(orientation.selected),
             onSelect = { orientation.select(modes[it]) },
         )
+        val portraitLock by DisplayAndInputPrefs.appPortraitLock.collectAsState()
+        OpalSwitchRow(
+            title = if (isZh) "桌面竖屏锁" else "Desktop portrait lock",
+            subtitle = if (isZh) {
+                "桌面始终竖屏；全屏应用请求横屏时仅该应用画面旋转铺满，桌面和上面的方向选择都不跟随旋转。"
+            } else {
+                "Desktop stays portrait; a fullscreen landscape app turns only its own layer to fill the screen, and neither the desktop nor the orientation choice above follows it."
+            },
+            checked = portraitLock,
+            onCheckedChange = { checked ->
+                DisplayAndInputPrefs.setAppPortraitLock(ctx, checked)
+                bridge.updateRotateFullscreenAppAsync(checked)
+            },
+        )
+
     }
     DesktopScaleSettings(isZh)
     DexSettingsGroupCard(

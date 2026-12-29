@@ -459,6 +459,8 @@ object BridgeClient {
 
     fun updateDefaultWindowPresetAsync(preset: Int) = updateDefaultWindowPresetAsyncImpl(preset)
     fun updateFollowAppOrientationAsync(enabled: Boolean) = updateFollowAppOrientationAsyncImpl(enabled)
+
+    fun updateRotateFullscreenAppAsync(enabled: Boolean) = updateRotateFullscreenAppAsyncImpl(enabled)
     fun updateMouseTouchCompatibilityAsync(enabled: Boolean) = updateMouseTouchCompatibilityAsyncImpl(enabled)
     fun setKeepCastUnlockedAsync(enabled: Boolean) = setKeepCastUnlockedAsyncImpl(enabled)
 

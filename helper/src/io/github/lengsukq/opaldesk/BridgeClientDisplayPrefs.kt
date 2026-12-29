@@ -110,6 +110,21 @@ internal fun BridgeClient.updateFollowAppOrientationAsyncImpl(enabled: Boolean) 
     }
 }
 
+/**
+ * "Rotate app only": the daemon builds a transposed VD for a fullscreen landscape app and the
+ * helper turns just that app layer, so the desktop canvas never rotates.
+ */
+internal fun BridgeClient.updateRotateFullscreenAppAsyncImpl(enabled: Boolean) {
+    ioExec.execute {
+        val svc = getService() ?: return@execute
+        transact(svc, BridgeProtocol.Tx.UPDATE_DISPLAY_PREFS, oneway = false, writeArgs = { d ->
+            repeat(6) { d.writeInt(-1) }
+            d.writeInt(if (enabled) 1 else 0)
+        }) { it.readInt() }
+        refreshStatus()
+    }
+}
+
 internal fun BridgeClient.updateDefaultWindowPresetAsyncImpl(preset: Int) {
     if (preset !in BridgeProtocol.WindowPreset.PORTRAIT..BridgeProtocol.WindowPreset.DESKTOP) return
     ioExec.execute {

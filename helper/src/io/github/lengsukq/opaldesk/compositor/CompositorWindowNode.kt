@@ -695,6 +695,9 @@ internal fun CompositorWindowFrameNode(
                                 scaleY = sy
                             }
                         }
+                        // Transposed buffer: the surface host fills the portrait canvas and turns the
+                        // TextureView itself, so ViewGroup touch inversion keeps input pixel-accurate.
+                        surfaceWindow.rotatedFullscreen -> Modifier.fillMaxSize()
                         surfaceWindow.renderResolutionPinned -> Modifier.aspectRatio(aspect)
                         else -> Modifier.fillMaxSize()
                     },

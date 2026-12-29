@@ -53,6 +53,12 @@ final class DeviceTransactions {
                     self.config.setResourceMode(resourceMode);
                     self.compositor.setResourceMode(resourceMode);
                 }
+                if (self.services != null) {
+                    int[] hostMetrics = self.services.getPrimaryDisplayMetrics();
+                    if (hostMetrics != null && hostMetrics.length >= 2) {
+                        self.config.setPrimaryDisplayMetrics(hostMetrics[0], hostMetrics[1]);
+                    }
+                }
                 int prevInputMode = self.config.getInputBackendMode();
                 int prevMaxVd = self.config.getMaxActiveDisplays();
                 int prevCanvasW = self.config.getCanvasWidth(), prevCanvasH = self.config.getCanvasHeight();
@@ -219,10 +225,16 @@ final class DeviceTransactions {
                 int reqWindowPreset = (data.dataAvail() >= 4) ? data.readInt() : -1;
                 int reqFollowOrientation = (data.dataAvail() >= 4) ? data.readInt() : -1;
                 int reqMouseTouchCompatibility = (data.dataAvail() >= 4) ? data.readInt() : -1;
+                int reqRotateFullscreenApp = (data.dataAvail() >= 4) ? data.readInt() : -1;
                 int prevFps = self.config.getTargetFps();
                 int prevDpi = self.config.getWindowDpiScalePct();
                 int prevSupersample = self.config.getWindowSupersampleMode();
-                self.config.updateDisplayPrefs(targetFps, dpiScalePct, reqSupersample, reqWindowPreset, reqFollowOrientation, reqMouseTouchCompatibility);
+                boolean prevRotateFullscreen = self.config.isRotateFullscreenApp();
+                self.config.updateDisplayPrefs(targetFps, dpiScalePct, reqSupersample, reqWindowPreset,
+                        reqFollowOrientation, reqMouseTouchCompatibility, reqRotateFullscreenApp);
+                if (self.config.isRotateFullscreenApp() != prevRotateFullscreen) {
+                    self.compositor.refitAppOrientationWindows();
+                }
                 if (reqFollowOrientation == 0) self.compositor.restoreAutomaticOrientationWindows();
                 int nextFps = self.config.getTargetFps();
                 int nextDpi = self.config.getWindowDpiScalePct();

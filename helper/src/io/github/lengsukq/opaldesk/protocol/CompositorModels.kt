@@ -423,6 +423,8 @@ data class CompositorWindow(
     val widgetActionPending: Boolean = false,
     val orientationBaseFrame: WindowRect? = null,
     val appOrientationDirection: Int = 0,
+    /** Daemon built a transposed VD for a fullscreen landscape app; only this layer turns. */
+    val rotatedFullscreen: Boolean = false,
     val stageParked: Boolean = false,
     val renderResolutionPinned: Boolean = false,
     val geometryInstanceSlot: Int = 0,
@@ -580,6 +582,7 @@ object CompositorSceneParser {
                                     o.optInt("orientationBaseRight"), o.optInt("orientationBaseBottom"))
                             } else null,
                             appOrientationDirection = o.optInt("appOrientationDirection", 0),
+                            rotatedFullscreen = o.optBoolean("rotatedFullscreen", false),
                             stageParked = o.optBoolean("stageParked", false),
                             stageFrame = o.optBoolean("stageFrame", false),
                             multitaskFrame = o.opt("multitaskFrame") as? Boolean,

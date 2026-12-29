@@ -8,6 +8,73 @@ All notable changes to **OpalDesk** will be documented in this file.
 
 ## [Unreleased]
 
+## [1.0.63] - 2026-12-29
+
+- **Chained launches (fix):** the foreign task is now resolved from the top package and identity-checked (`taskIdentityMatches`) before anything is moved. Previously the host-package lookup returned the host's own task while the top package was already another app, so a host task could be adopted by mistake and both windows ended up showing each other's app.
+- **Chained launches:** `OPALDESK_FOREIGN_TASK_SEEN` now prints `foreignTid` and `verified`; an unverified candidate is logged and left alone.
+- **Recents:** the exclusion lookup accepts any `*exclude*recent*` `(int, boolean)` entry point and logs which method accepted it; the startup probe also lists `exclude` methods.
+
+## [1.0.62] - 2026-12-29
+
+- **Chained launches:** the Recents sweep now enumerates every task on a non-host display (`listTasksOutsideHostDisplay`), so tasks whose window already closed, and tasks a chained-launch app starts on a VirtualDisplay without owning a window, are hidden too.
+- **Chained launches:** `OPALDESK_RECENTS_SWEEP swept=N` summarizes each sweep that actually cleared something.
+
+## [1.0.61] - 2026-12-29
+
+- **Chained launches:** the Recents sweep now covers every task on a managed display, not only the task the window owns, so sub-tasks an adopted app starts on the same VirtualDisplay are hidden too.
+- **Chained launches:** after a task is cleared the daemon asks the platform to republish its Recents list (`notifyRecentsChanged`), which covers OEM launchers that cache their own copy.
+
+## [1.0.60] - 2026-12-29
+
+- **Chained launches:** the adopted task is now also removed from the host Recents list. An in-app launch never carried `FLAG_ACTIVITY_EXCLUDE_FROM_RECENTS`, and reparenting alone cannot hide an existing task, so the daemon clears the Recents entry per task (`setTaskExcludeFromRecents`) right after the reparent, and re-checks it whenever a window's task changes. Honours the existing `opaldesk_exclude_recents` global switch.
+- **Diagnostics:** `OPALDESK_RECENTS_API_PROBE` at daemon start lists the recents-related platform entry points; `OPALDESK_RECENTS_EXCLUDE`, `..._UNAVAILABLE` report per-task results.
+
+## [1.0.59] - 2026-12-29
+
+- **Chained launches:** an in-app launch (e.g. a link opened from WeChat) no longer stays inside the launching app's VirtualDisplay. The daemon now detects the foreign top task on a managed display, keeps the host window bound to its own task, and reparents the chained task into its own managed window (`moveRootTaskToDisplay`); a same-package window is reused when one is already rendering.
+- **Observability:** new `OPALDESK_FOREIGN_TASK_SEEN` / `OPALDESK_FOREIGN_ADOPT_MOVE` / `OPALDESK_FOREIGN_ADOPT_WINDOW` / `OPALDESK_FOREIGN_ADOPT_ATTACH` / `OPALDESK_FOREIGN_ADOPT_SKIP` logs. Rendering, input and orientation paths are untouched.
+
+## [1.0.57] - 2026-12-28
+
+- **Portrait lock:** the fullscreen landscape app now gets a VirtualDisplay at the phone's native landscape resolution (primary panel real metrics) instead of the desktop canvas transposed, so shrinking the work area no longer lowers the app resolution.
+- **Portrait lock:** the turned app layer fits the canvas as a whole instead of forcing a 1:1 fill, keeping the native pixel count without cropping.
+
+## [1.0.58] - 2026-12-29
+
+- **Keyboard follows the turned layer:** while the focused window is a self-turning fullscreen app, its VirtualDisplay keeps IME policy `LOCAL`, so the soft keyboard is rendered inside that landscape screen and turns together with the picture instead of standing upright on the phone display; the host-side keyboard is not summoned for those windows.
+
+## [1.0.57] - 2026-12-29
+
+- **Rotated fullscreen VD:** the app's display takes the phone's real landscape resolution (primary display metrics, transposed) instead of the canvas transposed, so a work area that differs from the panel can never quietly lower the app's pixel count; the canvas transposed spec stays as fallback.
+- **Portrait lock:** the grip direction now needs 500 ms of stability before it is committed (was 300 ms).
+
+## [1.0.56] - 2026-12-28
+
+- **Portrait lock:** the grip direction that turns a fullscreen app layer now needs a settled reading — hysteresis around the boundary (enter landscape past ~60 degrees, leave below ~25, the middle band holds) plus a 300 ms stable window — so a wobbling hand no longer flips the picture.
+
+## [1.0.55] - 2026-12-28
+
+- **Portrait lock:** the fullscreen app layer follows the grip again (left landscape and right landscape turn opposite ways); the manual 90/180/270 selector is gone.
+
+## [1.0.55] - 2026-12-28
+
+- **Portrait lock:** the app layer now follows the grip again — left and right landscape turn opposite ways by the device orientation listener already in place — and the manual 90/180/270 picker is gone.
+
+## [1.0.54] - 2026-12-28
+
+- **Portrait lock:** the quarter turn applied to a fullscreen landscape app is now selectable (90 / 180 / 270, default 90) right under the portrait lock switch, so the picture can face the right way for either grip.
+
+## [1.0.53] - 2026-12-28
+
+- **Fix:** the rotated fullscreen app now turns the TextureView itself (fixed quarter turn) instead of the Compose layer, so ViewGroup touch inversion keeps taps and drags pixel-accurate while the picture still fills the portrait canvas without stretching.
+
+## [1.0.52] - 2026-12-28
+
+- **Portrait desktop lock:** with "桌面竖屏锁" on, the desktop display now stays portrait for good. A fullscreen app that asks for landscape no longer turns the host display.
+- **Daemon:** new `rotateFullscreenApp` preference, pushed with the display prefs and persisted; `CompositorLayoutManager.expandedSpecLocked()` gains a "rotate the app only" branch that hands out a transposed buffer (canvas height x width); window JSON carries a `rotatedFullscreen` flag.
+- **Helper:** `CompositorWindow` parses the flag; `CompositorWindowNode` lays such a fullscreen window out at its own pixel size and turns only that layer (quarter turn following the physical grip), so it fills the portrait canvas without stretching or cropping; `DesktopActivity` no longer rotates the host Activity on app requests and instead syncs the switch to the daemon.
+- **Tests:** new `RotatedFullscreenOrientationTest` covers the 2400x1080 transposed buffer, the restore on leaving the app, and the unchanged 16:9 fit when the switch is off.
+
 ## [1.0.46] - 2026-12-26
 
 - **Compositor:** a maximized window now covers the whole canvas instead of the work area, so an auto-hidden dock no longer leaves a ring of desktop around the app; a parked dock keeps its own strip.

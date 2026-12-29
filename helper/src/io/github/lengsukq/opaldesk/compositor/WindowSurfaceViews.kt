@@ -127,6 +127,41 @@ internal class FixedBufferTextureView(context: android.content.Context) : Textur
     private var targetBufferHeight: Int = 0
 
     internal var hasCustomTopCropTransform: Boolean = false
+
+    // "Rotate app only": a transposed buffer fills the portrait canvas by turning this View.
+    // View transforms are inverted by ViewGroup for touch dispatch, so input stays correct.
+    private var layerRotationDegrees: Int = 0
+    private var layerContentWidth: Int = 0
+    private var layerContentHeight: Int = 0
+
+    fun setLayerRotation(degrees: Int, contentW: Int, contentH: Int) {
+        if (layerRotationDegrees != degrees || layerContentWidth != contentW || layerContentHeight != contentH) {
+            layerRotationDegrees = degrees
+            layerContentWidth = contentW
+            layerContentHeight = contentH
+            applyLayerRotationNow()
+        }
+    }
+
+    private fun applyLayerRotationNow() {
+        val rotated = layerRotationDegrees != 0 && width > 0 && height > 0 &&
+            layerContentWidth > 0 && layerContentHeight > 0
+        if (!rotated) {
+            if (rotation != 0f) rotation = 0f
+            if (scaleX != 1f) scaleX = 1f
+            if (scaleY != 1f) scaleY = 1f
+            return
+        }
+        // Undo the stretch a transposed buffer suffers when drawn into the portrait canvas, so the
+        // picture stays at 1:1 pixels with the VirtualDisplay it comes from.
+        val sx = layerContentWidth.toFloat() / width.toFloat()
+        val sy = layerContentHeight.toFloat() / height.toFloat()
+        val rx = layerRotationDegrees.toFloat()
+        if (rotation != rx) rotation = rx
+        if (scaleX != sx) scaleX = sx
+        if (scaleY != sy) scaleY = sy
+    }
+
     internal var lastAppliedCropPx: Int = 0
     internal var lastAppliedCropContentH: Int = 0
     internal var lastAppliedCropViewH: Int = 0
@@ -160,6 +195,7 @@ internal class FixedBufferTextureView(context: android.content.Context) : Textur
 
     override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
         super.onSizeChanged(w, h, oldw, oldh)
+        if (layerRotationDegrees != 0) applyLayerRotationNow()
         reapplyBufferSize()
         post { reapplyBufferSize() }
     }

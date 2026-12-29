@@ -100,6 +100,8 @@ internal fun WindowSurfaceHost(
     val renderGrant = LocalDesktopRenderGrant.current
     val visualGeometry = LocalWindowVisualGeometry.current
     val profileState by ProfileConfigStore.stateFlow.collectAsState()
+    // Follow the grip: left landscape and right landscape turn the layer opposite ways.
+    val physicalRotation by io.github.lengsukq.opaldesk.prefs.DisplayAndInputPrefs.lastPhysicalRotation.collectAsState()
     val savedCropDp = profileState.workingConfig.appTopCropDps[window.pkg]
     val cropTopDisplayPx = windowSurfaceTopCropPx(
         multitaskCard, topCropPreviewDp, savedCropDp,
@@ -457,6 +459,12 @@ internal fun WindowSurfaceHost(
                         val ch = window.contentHeight.coerceAtLeast(200)
                         container.textureView.syncBufferSize(cw, ch)
                         applyTopCropTransform(container.textureView, cropTopDisplayPx, ch)
+                        container.textureView.setLayerRotation(
+                            if (window.rotatedFullscreen) {
+                                when (physicalRotation) { 1 -> 90; 3 -> -90; else -> 90 }
+                            } else 0,
+                            cw, ch,
+                        )
                         // Draw order and touch hit-testing across overlapping AndroidViews are driven
                         // strictly by Compose Modifier.zIndex (AndroidViewsHandler.dispatchDraw is a
                         // no-op and dispatchTouchEvent returns true) plus geometric occlusion guards.

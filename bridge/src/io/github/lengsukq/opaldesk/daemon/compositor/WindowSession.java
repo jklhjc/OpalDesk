@@ -35,6 +35,9 @@ public final class WindowSession {
         return displayId > 0 && helperReattachDeadlineMs > nowMs;
     }
 
+    /** Fullscreen landscape app rendered on a transposed VD and turned by the helper. */
+    public boolean rotatedFullscreen = false;
+
     public String title;
     public String state;          // LIVE | HIBERNATED | MINIMIZED
     public String presentation;   // FLOATING | MAXIMIZED | SNAP_*
@@ -206,6 +209,9 @@ public final class WindowSession {
         if (!manualOrientationOverride && orientationRequest != Integer.MIN_VALUE && preStageFrame == null
                 && !(userAdjustedGeometry && WindowContract.PRES_FLOATING.equals(presentation))) {
             b.put("appOrientationDirection", AppOrientationPolicy.direction(orientationRequest));
+        }
+        if (rotatedFullscreen) {
+            b.put("rotatedFullscreen", true);
         }
         if (preAutoOrientationFrame != null) {
             b.put("orientationBaseLeft", preAutoOrientationFrame.left)

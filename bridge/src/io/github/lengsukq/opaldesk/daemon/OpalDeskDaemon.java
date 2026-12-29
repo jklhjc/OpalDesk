@@ -1,6 +1,7 @@
 package io.github.lengsukq.opaldesk.daemon;
 
 import io.github.lengsukq.opaldesk.daemon.config.DaemonConfig;
+import io.github.lengsukq.opaldesk.daemon.contract.DisplayContract;
 import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
@@ -617,6 +618,7 @@ public final class OpalDeskDaemon implements Runnable {
                 config.getShowImeWithHardKeyboard(),
                 lockedSystemIme);
         displayDriver.updateWindowImePolicy(desiredPolicy);
+        applyRotatedFullscreenImePolicy();
         inputRouter.setPhysicalKeyboardConnected(hasPhysKbd);
         if (!hasPhysKbd) {
             inputRouter.releasePhysicalKeyboardUhidDevices();
@@ -631,7 +633,22 @@ public final class OpalDeskDaemon implements Runnable {
         }
     }
 
+    /**
+     * A fullscreen landscape app that turns its own layer still lives on a normal landscape
+     * VirtualDisplay. Keeping that display's IME policy LOCAL is what lets the soft keyboard render
+     * inside the app's own screen (and therefore turn together with the layer) instead of being
+     * pushed up on the upright phone display.
+     */
+    private void applyRotatedFullscreenImePolicy() {
+        WindowSession focused = compositor.getFocusedLiveWindow();
+        if (focused == null || !focused.rotatedFullscreen || focused.displayId <= 0) return;
+        boolean ok = services.setDisplayImePolicy(focused.displayId, DisplayContract.DISPLAY_IME_POLICY_LOCAL);
+        System.out.println("OPALDESK_ROT_IME_POLICY displayId=" + focused.displayId
+                + " policy=LOCAL ok=" + ok);
+    }
+
     private void scheduleImeFallbackProbe(int windowId, int displayId, long tapDownUptimeMs, boolean isTouch) {
+        applyRotatedFullscreenImePolicy();
         ImeFallbackProbe.scheduleImeFallbackProbe(this, windowId, displayId, tapDownUptimeMs, isTouch);
     }
 
