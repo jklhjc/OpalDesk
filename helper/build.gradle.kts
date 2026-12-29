@@ -65,7 +65,7 @@ android {
     }
 
     defaultConfig {
-        applicationId = "io.github.lengsukq.opaldesk.coexist"
+        applicationId = "io.github.lengsukq.opaldesk"
         minSdk = 30
         targetSdk = 37
         versionCode = 10047

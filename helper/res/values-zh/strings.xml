@@ -25,7 +25,7 @@
     <string name="usb_adb_launch_failed">无法打开接收端，请更新接收应用、解锁设备后重新插线。</string>
     <string name="usb_adb_error">连接已停止或失败，请重新插线或关闭后再开启此功能。</string>
     <!-- Core App, Shortcuts, Quick Tiles & IME (14 canonical keys preserved) -->
-    <string name="app_name">OpalDesk 共存</string>
+    <string name="app_name">OpalDesk</string>
     <string name="shortcut_workstation_short">进入 DeX</string>
     <string name="shortcut_workstation_long">进入 OpalDesk 桌面工作站</string>
     <string name="shortcut_landscape_short">横屏 DeX</string>

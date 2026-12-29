@@ -8,6 +8,9 @@ All notable changes to **OpalDesk** will be documented in this file.
 
 ## [Unreleased]
 
+- **Identity restored:** the build ships under the official application id and label again (`io.github.lengsukq.opaldesk`, `OpalDesk`), including the manifest task affinities, the bridge Binder/socket/provider names, the IME id and the daemon bootstrap package. A coexist build can no longer be installed side by side with the official one; the coexist identity has to come back as a separate build variant if it is needed again.
+- **Version:** coexist line reset to 1.0.47 (versionCode 10047).
+
 ## [1.0.63] - 2026-12-29
 
 - **Chained launches (fix):** the foreign task is now resolved from the top package and identity-checked (`taskIdentityMatches`) before anything is moved. Previously the host-package lookup returned the host's own task while the top package was already another app, so a host task could be adopted by mistake and both windows ended up showing each other's app.

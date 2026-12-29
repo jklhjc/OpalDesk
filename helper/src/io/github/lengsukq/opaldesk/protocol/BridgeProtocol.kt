@@ -12,12 +12,12 @@ object BridgeProtocol {
     const val PROTOCOL_VERSION = 4
     // Only used in token-scoped host trackpad gesture packets; never sent as a mouse button.
     const val TRACKPAD_TOUCH_SWIPE = 0x40000000
-    const val BINDER_DESC = "io.github.lengsukq.opaldesk.coexist.daemon.IBridgeControl"
-    const val CTL_SOCKET_NAME = "io.github.lengsukq.opaldesk.coexist.daemon.ctl"
-    const val ACTION_NEED_BINDER = "io.github.lengsukq.opaldesk.coexist.daemon.NEED_BINDER"
+    const val BINDER_DESC = "io.github.lengsukq.opaldesk.daemon.IBridgeControl"
+    const val CTL_SOCKET_NAME = "io.github.lengsukq.opaldesk.daemon.ctl"
+    const val ACTION_NEED_BINDER = "io.github.lengsukq.opaldesk.daemon.NEED_BINDER"
 
-    const val PROVIDER_AUTHORITY = "io.github.lengsukq.opaldesk.coexist.provider"
-    const val OPALDESK_BRIDGE_IME_ID = "io.github.lengsukq.opaldesk.coexist/.ime.OpalDeskImeService"
+    const val PROVIDER_AUTHORITY = "io.github.lengsukq.opaldesk.provider"
+    const val OPALDESK_BRIDGE_IME_ID = "io.github.lengsukq.opaldesk/.ime.OpalDeskImeService"
 
     fun isManagedOpalImeId(imeId: String?): Boolean =
         imeId?.trim() == OPALDESK_BRIDGE_IME_ID

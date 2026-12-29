@@ -141,8 +141,8 @@ class OpalLocalePolicyTest {
             assertTrue("Missing canonical key '$key' in values/strings.xml", enEntries.containsKey(key))
             assertTrue("Missing canonical key '$key' in values-zh/strings.xml", zhEntries.containsKey(key))
         }
-        assertEquals("OpalDesk 共存", enEntries["app_name"])
-        assertEquals("OpalDesk 共存", zhEntries["app_name"])
+        assertEquals("OpalDesk", enEntries["app_name"])
+        assertEquals("OpalDesk", zhEntries["app_name"])
     }
 
     private fun resolveResourceFile(relativeFromHelper: String): File {

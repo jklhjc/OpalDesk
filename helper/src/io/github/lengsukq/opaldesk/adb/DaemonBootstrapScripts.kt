@@ -42,7 +42,7 @@ object DaemonBootstrapScripts {
     private val STORAGE_GUARD = buildStorageGuard()
     private const val TAG = "OpalBootstrapScript"
     private const val ASSET_JAR_NAME = "opaldesk.jar"
-    private const val HELPER_PKG = "io.github.lengsukq.opaldesk.coexist"
+    private const val HELPER_PKG = "io.github.lengsukq.opaldesk"
     private const val DAEMON_CLASS = "io.github.lengsukq.opaldesk.daemon.OpalDeskDaemon"
     private const val DST_JAR = "$STORAGE_ROOT/bin/opaldesk.jar"
     private const val DST_LOG = "$STORAGE_ROOT/logs/opaldesk.log"
