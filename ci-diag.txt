@@ -1,7 +1,4 @@
-runner_temp_set=yes
-b64_len=5864 pass=1
-branch=secrets_present
-py: decoded=4396 regex_hit=True
-py: staged_ok
-python_rc=0
-staged_bytes=4396
+run_id=52901768077
+run_status=completed
+log_files=19
+job_file=/tmp/logs/4_Build Android APK & Daemon JAR.txt
