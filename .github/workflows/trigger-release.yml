@@ -1,0 +1,28 @@
+name: trigger-release-1-0-47
+on:
+  push:
+    paths:
+      - '.github/workflows/trigger-release.yml'
+permissions:
+  actions: write
+  contents: write
+jobs:
+  dispatch:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Dispatch release build for OpalDesk v1.0.47
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          gh workflow run build.yml --repo "$GITHUB_REPOSITORY" --ref main \
+            -f create_release=true -f android_only=true -f prerelease=false -f draft_release=false
+          echo "dispatched"
+      - name: Remove this helper
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          P=".github/workflows/trigger-release.yml"
+          SHA=$(gh api "repos/$GITHUB_REPOSITORY/contents/$P" --jq .sha)
+          gh api -X DELETE "repos/$GITHUB_REPOSITORY/contents/$P" -f message="chore(ci): remove release trigger helper" -f sha="$SHA"
