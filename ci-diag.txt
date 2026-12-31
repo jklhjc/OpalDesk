@@ -1,62 +1,58 @@
-run_id=52901768077 status=completed
---- log files ---
-36091 /tmp/logs/4_Build Android APK & Daemon JAR.txt
-2827 /tmp/logs/5_Check release trigger.txt
-167 /tmp/logs/Check release trigger/3_Complete job.txt
-1729 /tmp/logs/Check release trigger/1_Set up job.txt
-577 /tmp/logs/Check release trigger/system.txt
-937 /tmp/logs/Check release trigger/2_Skip already published tags.txt
-794 /tmp/logs/Build Android APK & Daemon JAR/10_Cleanup temporary keystore.txt
-50 /tmp/logs/Build Android APK & Daemon JAR/25_Post Setup JDK 21 & Gradle Cache.txt
-4388 /tmp/logs/Build Android APK & Daemon JAR/7_Stage signing keystore file (never export password to GITHUB_ENV).txt
-2450 /tmp/logs/Build Android APK & Daemon JAR/1_Set up job.txt
-4138 /tmp/logs/Build Android APK & Daemon JAR/26_Post Checkout repository.txt
-504 /tmp/logs/Build Android APK & Daemon JAR/3_Validate Gradle Wrapper.txt
-10441 /tmp/logs/Build Android APK & Daemon JAR/8_Build & Test Android (bridge & helper).txt
-3047 /tmp/logs/Build Android APK & Daemon JAR/4_Setup JDK 21 & Gradle Cache.txt
-698 /tmp/logs/Build Android APK & Daemon JAR/system.txt
-1188 /tmp/logs/Build Android APK & Daemon JAR/6_Ensure Android NDK for experimental Moonlight host.txt
-1698 /tmp/logs/Build Android APK & Daemon JAR/5_Ensure Android SDK Build-Tools & Platform 37.0.txt
-7307 /tmp/logs/Build Android APK & Daemon JAR/2_Checkout repository.txt
-119 /tmp/logs/Build Android APK & Daemon JAR/27_Complete job.txt
-job_file=/tmp/logs/4_Build Android APK & Daemon JAR.txt
-job_bytes=36091
-keystore_hits=13
---- matches ---
-175-2026-12-31T04:31:01.3248962Z [36;1mif [ -z "$SDK" ] || [ ! -d "$SDK" ]; then[0m
-176:2026-12-31T04:31:01.3249194Z [36;1m  echo "::error::ANDROID_HOME / ANDROID_SDK_ROOT not found on runner"[0m
-177-2026-12-31T04:31:01.3249406Z [36;1m  exit 1[0m
-178-2026-12-31T04:31:01.3249525Z [36;1mfi[0m
-179-2026-12-31T04:31:01.3249758Z [36;1mif [ ! -f "$SDK/platforms/android-37.0/android.jar" ] || [ ! -x "$SDK/build-tools/37.0.0/d8" ]; then[0m
-180-2026-12-31T04:31:01.3250128Z [36;1m  SDKMGR="$(find "$SDK/cmdline-tools" -name sdkmanager -type f 2>/dev/null | head -n 1 || true)"[0m
-181-2026-12-31T04:31:01.3250384Z [36;1m  if [ -n "$SDKMGR" ]; then[0m
-182-2026-12-31T04:31:01.3250626Z [36;1m    yes | "$SDKMGR" --sdk_root="$SDK" "platforms;android-37.0" "build-tools;37.0.0" || true[0m
-183-2026-12-31T04:31:01.3250853Z [36;1m  fi[0m
-184-2026-12-31T04:31:01.3250966Z [36;1mfi[0m
-185-2026-12-31T04:31:01.3270093Z [36;1mtest -f "$SDK/platforms/android-37.0/android.jar"[0m
-186-2026-12-31T04:31:01.3270356Z [36;1mtest -x "$SDK/build-tools/37.0.0/d8"[0m
-187-2026-12-31T04:31:01.3305363Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
-188-2026-12-31T04:31:01.3305561Z env:
-189-2026-12-31T04:31:01.3305714Z   GRADLE_ACTION_ID: gradle/actions/wrapper-validation
-190-2026-12-31T04:31:01.3305951Z   JAVA_HOME: /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/21.0.13-2/x64
-191-2026-12-31T04:31:01.3306221Z   JAVA_HOME_21_X64: /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/21.0.13-2/x64
-192-2026-12-31T04:31:01.3306435Z   MAVEN_ARGS: -ntp
-193-2026-12-31T04:31:01.3306560Z ##[endgroup]
-194-2026-12-31T04:31:01.3565933Z ##[group]Run SDK="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-}}"
-195-2026-12-31T04:31:01.3566174Z [36;1mSDK="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-}}"[0m
-196-2026-12-31T04:31:01.3566475Z [36;1mif ! find "$SDK/ndk" -name aarch64-linux-android30-clang -print -quit 2>/dev/null | grep -q .; then[0m
---
-211-2026-12-31T04:31:01.6526187Z [36;1m  echo "OPALDESK_REQUIRE_RELEASE_KEY=1" >> "$GITHUB_ENV"[0m
-212:2026-12-31T04:31:01.6526418Z [36;1m  if [ -z "$RAW_B64" ] || [ "$HAS_KEYSTORE_PASS" != "1" ]; then[0m
-213:2026-12-31T04:31:01.6526860Z [36;1m    echo "::error title=M--- tail ---
-al --unset includeif.gitdir:/home/runner/work/OpalDesk/OpalDesk/.git/worktrees/*.path \/home\/runner\/work\/_temp\/git\-credentials\-eda10a3b\-1924\-4e22\-a6ad\-77f37bfb607a\.config
-2026-12-31T04:32:05.1075150Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git.path
-2026-12-31T04:32:05.1094681Z /github/runner_temp/git-credentials-eda10a3b-1924-4e22-a6ad-77f37bfb607a.config
-2026-12-31T04:32:05.1100147Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git.path \/github\/runner_temp\/git\-credentials\-eda10a3b\-1924\-4e22\-a6ad\-77f37bfb607a\.config
-2026-12-31T04:32:05.1129680Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git/worktrees/*.path
-2026-12-31T04:32:05.1147994Z /github/runner_temp/git-credentials-eda10a3b-1924-4e22-a6ad-77f37bfb607a.config
-2026-12-31T04:32:05.1153225Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git/worktrees/*.path \/github\/runner_temp\/git\-credentials\-eda10a3b\-1924\-4e22\-a6ad\-77f37bfb607a\.config
-2026-12-31T04:32:05.1180285Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
-2026-12-31T04:32:05.1400797Z Removing credentials config '/home/runner/work/_temp/git-credentials-eda10a3b-1924-4e22-a6ad-77f37bfb607a.config'
-2026-12-31T04:32:05.1523518Z Evaluate and set job outputs
-2026-12-31T04:32:05.1528591Z Cleaning up orphan processes
+run_id=52901768077
+step_file=/tmp/logs/Build Android APK & Daemon JAR/7_Stage signing keystore file (never export password to GITHUB_ENV).txt
+﻿2026-12-31T04:31:01.6525445Z ##[group]Run RAW_B64="${KS_B64_PRIMARY}"
+[36;1mRAW_B64="${KS_B64_PRIMARY}"[0m
+[36;1mif [ "$IS_RELEASE_PUBLISH" = "1" ]; then[0m
+[36;1m  echo "OPALDESK_REQUIRE_RELEASE_KEY=1" >> "$GITHUB_ENV"[0m
+[36;1m  if [ -z "$RAW_B64" ] || [ "$HAS_KEYSTORE_PASS" != "1" ]; then[0m
+[36;1m    echo "::error title=Missing Release Signing Secrets::请在仓库 Settings -> Secrets and variables -> Actions 中配置 OPALDESK_KEYSTORE_BASE64 与 OPALDESK_KEYSTORE_PASS 后再触发正式发版。"[0m
+[36;1m    exit 1[0m
+[36;1m  fi[0m
+[36;1mfi[0m
+[36;1mif [ -n "$RAW_B64" ] && [ "$HAS_KEYSTORE_PASS" = "1" ]; then[0m
+[36;1m  KS_PATH="$RUNNER_TEMP/***.p12"[0m
+[36;1m  if python3 - "$KS_PATH" <<'PY'[0m
+[36;1mimport base64, os, re, sys[0m
+[36;1mraw = os.environ.get("KS_B64_PRIMARY") or ""[0m
+[36;1mm = re.search(r"MII[A-Za-z0-9+/=\s\-_]{400,}", raw)[0m
+[36;1mcand = m.group(0) if m else raw[0m
+[36;1mclean = re.sub(r"\s+", "", cand).replace("-", "+").replace("_", "/").strip("\"'")[0m
+[36;1mrem = len(clean) % 4[0m
+[36;1mif rem == 2:[0m
+[36;1m    clean += "=="[0m
+[36;1melif rem == 3:[0m
+[36;1m    clean += "="[0m
+[36;1mdata = base64.b64decode(clean, validate=True)[0m
+[36;1mif len(data) < 500 or data[0] != 0x30:[0m
+[36;1m    raise ValueError(f"Decoded bytes length={len(data)} is not a valid PKCS#12 ASN.1 archive")[0m
+[36;1mwith open(sys.argv[1], "wb") as f:[0m
+[36;1m    f.write(data)[0m
+[36;1mos.chmod(sys.argv[1], 0o600)[0m
+[36;1mprint(f"Staged release keystore from GitHub Secrets ({len(data)} bytes).")[0m
+[36;1mPY[0m
+[36;1m  then[0m
+[36;1m    echo "OPALDESK_KEYSTORE=$KS_PATH" >> "$GITHUB_ENV"[0m
+[36;1m  else[0m
+[36;1m    if [ "$IS_RELEASE_PUBLISH" = "1" ]; then[0m
+[36;1m      echo "::error title=Invalid Keystore Secret::Failed to decode OPALDESK_KEYSTORE_BASE64."[0m
+[36;1m      exit 1[0m
+[36;1m    else[0m
+[36;1m      echo "::warning title=Invalid Keystore Secret::Keystore decode failed; falling back to unsigned CI verification build."[0m
+[36;1m      echo "OPALDESK_ALLOW_UNSIGNED_RELEASE=1" >> "$GITHUB_ENV"[0m
+[36;1m    fi[0m
+[36;1m  fi[0m
+[36;1melse[0m
+[36;1m  echo "OPALDESK_ALLOW_UNSIGNED_RELEASE=1" >> "$GITHUB_ENV"[0m
+[36;1m  echo "No keystore secrets configured; non-release CI will produce unsigned verification APK only."[0m
+[36;1mfi[0m
+shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+env:
+  GRADLE_ACTION_ID: gradle/actions/wrapper-validation
+  JAVA_HOME: /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/21.0.13-2/x64
+  JAVA_HOME_21_X64: /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/21.0.13-2/x64
+  MAVEN_ARGS: -ntp
+  KS_B64_PRIMARY: ***
+  HAS_KEYSTORE_PASS: 1
+  IS_RELEASE_PUBLISH: 1
+##[endgroup]
+Staged release keystore from GitHub Secrets (4396 bytes).
