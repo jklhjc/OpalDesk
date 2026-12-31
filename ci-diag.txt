@@ -1,58 +1,116 @@
 run_id=52901768077
-step_file=/tmp/logs/Build Android APK & Daemon JAR/7_Stage signing keystore file (never export password to GITHUB_ENV).txt
-﻿2026-12-31T04:31:01.6525445Z ##[group]Run RAW_B64="${KS_B64_PRIMARY}"
-[36;1mRAW_B64="${KS_B64_PRIMARY}"[0m
-[36;1mif [ "$IS_RELEASE_PUBLISH" = "1" ]; then[0m
-[36;1m  echo "OPALDESK_REQUIRE_RELEASE_KEY=1" >> "$GITHUB_ENV"[0m
-[36;1m  if [ -z "$RAW_B64" ] || [ "$HAS_KEYSTORE_PASS" != "1" ]; then[0m
-[36;1m    echo "::error title=Missing Release Signing Secrets::请在仓库 Settings -> Secrets and variables -> Actions 中配置 OPALDESK_KEYSTORE_BASE64 与 OPALDESK_KEYSTORE_PASS 后再触发正式发版。"[0m
+step_file=/tmp/logs/Build Android APK & Daemon JAR/8_Build & Test Android (bridge & helper).txt
+--- head ---
+﻿2026-12-31T04:31:01.6773454Z ##[group]Run chmod +x ./gradlew
+[36;1mchmod +x ./gradlew[0m
+[36;1mGRADLE_ARGS=([0m
+[36;1m  :bridge:dexBridgeJar[0m
+[36;1m  :bridge:test[0m
+[36;1m  :bridge:testGameStreamEnetNative[0m
+[36;1m  :helper:testDebugUnitTest[0m
+[36;1m  :helper:assembleRelease[0m
+[36;1m  --no-daemon[0m
+[36;1m  --console=plain[0m
+[36;1m)[0m
+[36;1m# Production releases must explicitly use the authenticated plugin channel.[0m
+[36;1mif [ "${OPALDESK_REQUIRE_RELEASE_KEY:-0}" = "1" ]; then[0m
+[36;1m  if [ -z "${ORG_GRADLE_PROJECT_officialPluginPublicKey:-}" ]; then[0m--- tail ---
+GITHUB_OUTPUT"[0m
+[36;1m  echo "is_signed=true" >> "$GITHUB_OUTPUT"[0m
+[36;1melif [ -n "$UNSIGNED_APK" ] && [ -f "$UNSIGNED_APK" ]; then[0m
+[36;1m  if [ "${OPALDESK_REQUIRE_RELEASE_KEY:-0}" = "1" ]; then[0m
+[36;1m    echo "::error::Release publish requires signed APK, but only unsigned APK was produced!"[0m
 [36;1m    exit 1[0m
 [36;1m  fi[0m
-[36;1mfi[0m
-[36;1mif [ -n "$RAW_B64" ] && [ "$HAS_KEYSTORE_PASS" = "1" ]; then[0m
-[36;1m  KS_PATH="$RUNNER_TEMP/***.p12"[0m
-[36;1m  if python3 - "$KS_PATH" <<'PY'[0m
-[36;1mimport base64, os, re, sys[0m
-[36;1mraw = os.environ.get("KS_B64_PRIMARY") or ""[0m
-[36;1mm = re.search(r"MII[A-Za-z0-9+/=\s\-_]{400,}", raw)[0m
-[36;1mcand = m.group(0) if m else raw[0m
-[36;1mclean = re.sub(r"\s+", "", cand).replace("-", "+").replace("_", "/").strip("\"'")[0m
-[36;1mrem = len(clean) % 4[0m
-[36;1mif rem == 2:[0m
-[36;1m    clean += "=="[0m
-[36;1melif rem == 3:[0m
-[36;1m    clean += "="[0m
-[36;1mdata = base64.b64decode(clean, validate=True)[0m
-[36;1mif len(data) < 500 or data[0] != 0x30:[0m
-[36;1m    raise ValueError(f"Decoded bytes length={len(data)} is not a valid PKCS#12 ASN.1 archive")[0m
-[36;1mwith open(sys.argv[1], "wb") as f:[0m
-[36;1m    f.write(data)[0m
-[36;1mos.chmod(sys.argv[1], 0o600)[0m
-[36;1mprint(f"Staged release keystore from GitHub Secrets ({len(data)} bytes).")[0m
-[36;1mPY[0m
-[36;1m  then[0m
-[36;1m    echo "OPALDESK_KEYSTORE=$KS_PATH" >> "$GITHUB_ENV"[0m
-[36;1m  else[0m
-[36;1m    if [ "$IS_RELEASE_PUBLISH" = "1" ]; then[0m
-[36;1m      echo "::error title=Invalid Keystore Secret::Failed to decode OPALDESK_KEYSTORE_BASE64."[0m
-[36;1m      exit 1[0m
-[36;1m    else[0m
-[36;1m      echo "::warning title=Invalid Keystore Secret::Keystore decode failed; falling back to unsigned CI verification build."[0m
-[36;1m      echo "OPALDESK_ALLOW_UNSIGNED_RELEASE=1" >> "$GITHUB_ENV"[0m
-[36;1m    fi[0m
-[36;1m  fi[0m
+[36;1m  APK_NAME="OpalDesk_v${VER}-unsigned.apk"[0m
+[36;1m  cp -f "$UNSIGNED_APK" "build/out/$APK_NAME"[0m
+[36;1m  echo "APK_PATH=build/out/$APK_NAME" >> "$GITHUB_ENV"[0m
+[36;1m  echo "apk_name=$APK_NAME" >> "$GITHUB_OUTPUT"[0m
+[36;1m  echo "is_signed=false" >> "$GITHUB_OUTPUT"[0m
 [36;1melse[0m
-[36;1m  echo "OPALDESK_ALLOW_UNSIGNED_RELEASE=1" >> "$GITHUB_ENV"[0m
-[36;1m  echo "No keystore secrets configured; non-release CI will produce unsigned verification APK only."[0m
+[36;1m  echo "::error::No release APK found in helper/build/outputs/apk/release"[0m
+[36;1m  exit 1[0m
 [36;1mfi[0m
+[36;1m[0m
+[36;1mif [ "${OPALDESK_REQUIRE_RELEASE_KEY:-0}" = "1" ]; then[0m
+[36;1m  python3 scripts/verify-official-plugin-artifacts.py --core-only --verify-trust-key \[0m
+[36;1m    --core build/out/***.jar --helper "build/out/$APK_NAME"[0m
+[36;1mfi[0m
+[36;1m[0m
+[36;1mpython3 scripts/test-verify-r8-mapping.py[0m
+[36;1mMAPPING_UUID=$(python3 scripts/verify-r8-mapping.py "build/out/$APK_NAME")[0m
+[36;1mecho "mapping_uuid=$MAPPING_UUID" >> "$GITHUB_OUTPUT"[0m
+[36;1m[0m
+[36;1mecho "APP_VERSION=$VER" >> "$GITHUB_ENV"[0m
+[36;1mecho "app_version=$VER" >> "$GITHUB_OUTPUT"[0m
+[36;1mecho "app_version_code=$VER_CODE" >> "$GITHUB_OUTPUT"[0m
+[36;1mls -lh build/out[0m
 shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
 env:
   GRADLE_ACTION_ID: gradle/actions/wrapper-validation
   JAVA_HOME: /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/21.0.13-2/x64
   JAVA_HOME_21_X64: /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/21.0.13-2/x64
   MAVEN_ARGS: -ntp
-  KS_B64_PRIMARY: ***
-  HAS_KEYSTORE_PASS: 1
-  IS_RELEASE_PUBLISH: 1
+  OPALDESK_REQUIRE_RELEASE_KEY: 1
+  OPALDESK_KEYSTORE: /home/runner/work/_temp/***.p12
+  OPALDESK_KEYSTORE_PASS: ***
+  OPALDESK_EXPECTED_CERT_SHA256: 
+  OPALDESK_SENTRY_DSN: 
+  OPALDESK_SENTRY_TUNNEL_URL: 
+  OPALDESK_FEEDBACK_STATUS_URL: 
+  ORG_GRADLE_PROJECT_officialPluginPublicKey: MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEICyheAQ12N3uEgT0bpsTPnwS2+hjZRXJjl4tE+V6wE8az6em7gqEYYCwShiYoq/KUGjp/dBUu7jrDJkLbS8Qow==
 ##[endgroup]
-Staged release keystore from GitHub Secrets (4396 bytes).
+
+Welcome to Gradle 9.7.1!
+
+Here are the highlights of this release:
+ - Isolated Projects graduates to incubating
+ - Broader Configuration Cache compatibility
+ - Resilient Sync helps you fix broken builds
+ - More source locations in problem reports
+
+For more details see https://docs.gradle.org/9.7.1/release-notes.html
+
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.7.1/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build 
+> Task :bridge:generateBridgeBuildConfig
+
+> Task :bridge:compileJava
+Note: Some input files use or override a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+
+> Task :bridge:dexBridgeJar
+> Task :bridge:pluginHostClasspath
+> Task :bridge:processResources NO-SOURCE
+> Task :bridge:classes
+
+> Task :bridge:compileTestJava
+Note: /home/runner/work/OpalDesk/OpalDesk/plugins/moonlight/src/io/github/lengsukq/***/extensions/moonlight/LanDiscovery.java uses or overrides a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+
+> Task :bridge:processTestResources
+> Task :bridge:testClasses
+
+> Task :bridge:test
+
+CastPreferencesTest > newPreferencesPersistAndLegacyConfigRetainsDefaults FAILED
+    java.lang.AssertionError at CastPreferencesTest.java:48
+
+823 tests completed, 1 failed, 6 skipped
+
+> Task :bridge:test FAILED
+
+[Incubating] Problems report is available at: file:///home/runner/work/OpalDesk/OpalDesk/build/reports/problems/problems-report.html
+
+FAILURE: Build failed with an exception.
+
+* What went wrong:
+Execution failed for task ':bridge:test'.
+> There were failing tests. See the report at: file:///home/runner/work/OpalDesk/OpalDesk/bridge/build/reports/tests/test/index.html
+
+* Try:
+> Run with --scan to get full insights from a Build Scan (powered by Develocity).
+
+BUILD FAILED in 1m 2s
+7 actionable tasks: 7 executed
+##[error]Process completed with exit code 1.
