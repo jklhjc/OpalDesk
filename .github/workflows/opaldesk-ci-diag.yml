@@ -11,51 +11,40 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
-      - name: Dispatch build and harvest its log
+      - name: Dump signing step context from the latest build log
         env:
           GH_TOKEN: ${{ github.token }}
         shell: bash
         run: |
           set -uo pipefail
-          gh api -X POST "repos/$GITHUB_REPOSITORY/actions/workflows/build.yml/dispatches" \
-            -f ref=main \
-            -f 'inputs[create_release]=true' \
-            -f 'inputs[draft_release]=true' \
-            -f 'inputs[android_only]=true' >/dev/null
-          echo "dispatched; waiting for the run to appear"
-          RUN_ID=""
-          for i in $(seq 1 12); do
-            sleep 10
-            RUN_ID=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/build.yml/runs?per_page=1" --jq '.workflow_runs[0].id')
-            [ -n "$RUN_ID" ] && break
-          done
-          echo "run_id=$RUN_ID"
-          ST="unknown"
-          for i in $(seq 1 50); do
-            ST=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$RUN_ID" --jq '.status')
-            echo "poll $i status=$ST"
-            [ "$ST" = "completed" ] && break
-            sleep 20
-          done
+          RUN_ID=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/build.yml/runs?per_page=1" --jq '.workflow_runs[0].id')
+          ST=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$RUN_ID" --jq '.status')
+          echo "run_id=$RUN_ID status=$ST"
           gh api "repos/$GITHUB_REPOSITORY/actions/runs/$RUN_ID/logs" > /tmp/logs.zip 2>/tmp/err.txt || true
           rm -rf /tmp/logs && mkdir -p /tmp/logs
           unzip -o -q /tmp/logs.zip -d /tmp/logs 2>/dev/null || true
           OUT=/tmp/out.txt
           : > "$OUT"
-          echo "run_id=$RUN_ID" >> "$OUT"
-          echo "run_status=$ST" >> "$OUT"
-          echo "log_files=$(find /tmp/logs -type f -name '*.txt' | wc -l)" >> "$OUT"
+          echo "run_id=$RUN_ID status=$ST" >> "$OUT"
+          echo "--- log files ---" >> "$OUT"
+          find /tmp/logs -type f -name '*.txt' -printf '%s %p\n' >> "$OUT" 2>/dev/null
           JOBFILE=$(find /tmp/logs -type f -name '*.txt' | grep -i 'Build Android' | head -n 1)
           echo "job_file=$JOBFILE" >> "$OUT"
           if [ -n "$JOBFILE" ]; then
-            awk '/Stage signing keystore/{f=1} f{print} /Build & Test Android/{if(f) exit}' "$JOBFILE" | tail -c 3500 >> "$OUT"
+            echo "job_bytes=$(wc -c < "$JOBFILE")" >> "$OUT"
+            echo "keystore_hits=$(grep -c -i keystore "$JOBFILE" 2>/dev/null || echo 0)" >> "$OUT"
+            echo "--- matches ---" >> "$OUT"
+            grep -n -i -B1 -A20 'keystore\|::error\|Staged release' "$JOBFILE" 2>/dev/null | head -c 2200 >> "$OUT" || true
+            echo "--- tail ---" >> "$OUT"
+            tail -c 1500 "$JOBFILE" >> "$OUT"
           else
-            tail -c 1200 /tmp/err.txt >> "$OUT"
+            echo "no job file; err:" >> "$OUT"
+            head -c 400 /tmp/err.txt >> "$OUT"
           fi
           CONTENT=$(base64 -w0 "$OUT")
           if gh api "repos/$GITHUB_REPOSITORY/contents/ci-diag.txt" >/dev/null 2>&1; then
             SHA=$(gh api "repos/$GITHUB_REPOSITORY/contents/ci-diag.txt" --jq .sha)
-            gh api -X PUT "repos/$GITHUB_REPOSITORY/contents/ci-diag.txt" -f message="chore(ci): harvest build log" -f content="$CONTENT" -f sha="$SHA" >/dev/null
+            gh api -X PUT "repos/$GITHUB_REPOSITORY/contents/ci-diag.txt" -f message="chore(ci): dump signing context" -f content="$CONTENT" -f sha="$SHA" >/dev/null
           else
-            gh api -X PUT "repos/$GITHUB_REPOSITORY/contents/ci-diag.txt" -f message="chore(ci): harvest build log" -f content="$CONTENT" >/dev/null
+            gh api -X PUT "repos/$GITHUB_REPOSITORY/contents/ci-diag.txt" -f message="chore(ci): dump signing context" -f content="$CONTENT" >/dev/null
           fi
