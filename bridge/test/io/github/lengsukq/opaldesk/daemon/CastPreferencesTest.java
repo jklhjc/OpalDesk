@@ -45,7 +45,7 @@ public class CastPreferencesTest {
         assertFalse(config.isKeepCastUnlocked());
         config.saveMainConf();
         String[] fields = new String(Files.readAllBytes(main.toPath()), StandardCharsets.UTF_8).trim().split(",");
-        assertEquals(22, fields.length);
+        assertEquals(23, fields.length);
         Files.write(main.toPath(), String.join(",", java.util.Arrays.copyOf(fields, 16)).getBytes(StandardCharsets.UTF_8));
         DaemonConfig legacy = new DaemonConfig(main);
         legacy.loadAll();
