@@ -9,39 +9,63 @@ jobs:
   diag:
     runs-on: ubuntu-latest
     steps:
-      - name: Collect keystore and variable diagnostics
+      - name: Replay keystore staging step
         env:
-          B64: ${{ secrets.OPALDESK_KEYSTORE_BASE64 }}
-          PASS_SET: ${{ secrets.OPALDESK_KEYSTORE_PASS != '' && '1' || '0' }}
-          PUB_SET: ${{ vars.OPALDESK_PLUGIN_PUBLIC_KEY != '' && '1' || '0' }}
+          KS_B64_PRIMARY: ${{ secrets.OPALDESK_KEYSTORE_BASE64 }}
+          HAS_KEYSTORE_PASS: ${{ secrets.OPALDESK_KEYSTORE_PASS != '' && '1' || '0' }}
           GH_TOKEN: ${{ github.token }}
         shell: bash
         run: |
-          set -uo pipefail
-          clean="$(printf '%s' "$B64" | tr -d '[:space:]')"
-          len=${#clean}
-          out="b64_chars=$len pass_set=$PASS_SET pub_set=$PUB_SET"
-          case "$clean" in
-            MII*) out="$out prefix_mii=yes" ;;
-            "") out="$out prefix_mii=none" ;;
-            *) out="$out prefix_mii=no" ;;
-          esac
-          if [ "$len" -gt 0 ]; then
-            printf '%s' "$clean" > /tmp/k.b64
-            if base64 -d /tmp/k.b64 > /tmp/k.p12 2>/tmp/kerr.txt; then
-              sz=$(stat -c%s /tmp/k.p12)
-              first=$(od -An -tx1 -N1 /tmp/k.p12 | tr -d ' \n')
-              out="$out decoded_bytes=$sz first_byte=0x$first"
+          D=/tmp/d.txt
+          : > "$D"
+          w() { printf '%s\n' "$*" >> "$D"; }
+          w "runner_temp_set=${RUNNER_TEMP:+yes}"
+          w "b64_len=${#KS_B64_PRIMARY} pass=$HAS_KEYSTORE_PASS"
+          IS_RELEASE_PUBLISH=1
+          RAW_B64="${KS_B64_PRIMARY}"
+          if [ "$IS_RELEASE_PUBLISH" = "1" ]; then
+            if [ -z "$RAW_B64" ] || [ "$HAS_KEYSTORE_PASS" != "1" ]; then
+              w "branch=missing_secrets"
             else
-              out="$out decode_failed"
+              w "branch=secrets_present"
             fi
           fi
-          printf '%s\n' "$out" > diag.txt
-          cat diag.txt
-          CONTENT=$(base64 -w0 diag.txt)
+          KS_PATH="$RUNNER_TEMP/opaldesk.p12"
+          set +e
+          python3 - "$KS_PATH" <<'PY'
+          import base64, os, re, sys
+          log = open('/tmp/d.txt', 'a')
+          raw = os.environ.get("KS_B64_PRIMARY") or ""
+          m = re.search(r"MII[A-Za-z0-9+/=\s\-_]{400,}", raw)
+          cand = m.group(0) if m else raw
+          clean = re.sub(r"\s+", "", cand).replace("-", "+").replace("_", "/").strip("\"'")
+          rem = len(clean) % 4
+          if rem == 2:
+              clean += "=="
+          elif rem == 3:
+              clean += "="
+          try:
+              data = base64.b64decode(clean, validate=True)
+              log.write(f"py: decoded={len(data)} regex_hit={bool(m)}\n")
+              if len(data) < 500 or data[0] != 0x30:
+                  log.write("py: invalid_pkcs12\n")
+              else:
+                  with open(sys.argv[1], "wb") as f:
+                      f.write(data)
+                  os.chmod(sys.argv[1], 0o600)
+                  log.write("py: staged_ok\n")
+          except Exception as e:
+              log.write(f"py: exception={type(e).__name__}\n")
+          log.close()
+          PY
+          rc=$?
+          set -e
+          w "python_rc=$rc"
+          if [ -f "$KS_PATH" ]; then w "staged_bytes=$(stat -c%s "$KS_PATH")"; else w "staged_bytes=missing"; fi
+          CONTENT=$(base64 -w0 "$D")
           if gh api "repos/$GITHUB_REPOSITORY/contents/ci-diag.txt" >/dev/null 2>&1; then
             SHA=$(gh api "repos/$GITHUB_REPOSITORY/contents/ci-diag.txt" --jq .sha)
-            gh api -X PUT "repos/$GITHUB_REPOSITORY/contents/ci-diag.txt" -f message="chore(ci): refresh diagnostics" -f content="$CONTENT" -f sha="$SHA"
+            gh api -X PUT "repos/$GITHUB_REPOSITORY/contents/ci-diag.txt" -f message="chore(ci): refresh diag" -f content="$CONTENT" -f sha="$SHA" >/dev/null
           else
-            gh api -X PUT "repos/$GITHUB_REPOSITORY/contents/ci-diag.txt" -f message="chore(ci): write diagnostics" -f content="$CONTENT"
+            gh api -X PUT "repos/$GITHUB_REPOSITORY/contents/ci-diag.txt" -f message="chore(ci): write diag" -f content="$CONTENT" >/dev/null
           fi
